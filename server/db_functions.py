@@ -4,10 +4,10 @@ import hashlib
 from flask_jwt_extended import decode_token
 from datetime import datetime, timezone
 
-# ----- MESSAGE FUNCTIONS -----
+# ----- Comment FUNCTIONS -----
 
 # Primary functions
-def query_messages():
+def query_comments():
 	return Comment.query
 
 def get_comment(cID):
@@ -20,7 +20,56 @@ def add_comment(new_comment, user_id):
 	db.session.commit()
 	return comment
 
+# ----- QUIZ FUNCTIONS -----
+def get_quiz_by_id(qID):
+	return Quiz.query.filter(Quiz.id == qID).first()
 
+def get_quiz_question(qID):
+	quiz = get_quiz_by_id(qID)
+	return quiz.question
+
+def get_quiz_comment(qID):
+	quiz = get_quiz_by_id(qID)
+	return quiz.comment
+
+def get_quiz_likes(qID):
+	quiz = get_quiz_by_id(qID)
+	return quiz.likes
+
+def get_quiz_timestamp(qID):
+	quiz = get_quiz_by_id(qID)
+	return quiz.timestamp
+
+# ----- QUESTION FUNCTIONS ----- from one Quiz
+def get_question_by_id(qID):
+	return Question.query.filter(Question.id == qID).first()
+
+def get_question(qID):
+	question = get_question_by_id(qID)
+	return question.question
+
+def get_question_type(qID):
+	question = get_question_by_id(qID)
+	return question.question_type
+
+def get_question_answer(qID):
+	question = get_question_by_id(qID)
+	return question.answer
+
+#answer from question functions
+def get_answer_by_id(aID):
+	return Answer.query.filter(Answer.id == aID).first()
+
+def get_answer(aID):
+	answer = get_answer_by_id(aID)
+	return answer.answer
+
+def get_answer_isTrue(aID):
+	answer = get_answer_by_id(aID)
+	return answer.isTrue
+	
+
+	
 # ----- USER FUNCTIONS -----
 
 # Primary functions
@@ -37,6 +86,21 @@ def add_user(name, hash, hashSalt):
 	db.session.commit()
 	return user
 
+def get_user_friends(uID):
+	user = get_user_by_id(uID)
+	return user.friends
+
+def get_user_follows(uID):
+	user = get_user_by_id(uID)
+	return user.follows
+
+def get_user_liked(uID):
+	user = get_user_by_id(uID)
+	return user.liked
+
+def get_user_quizzes(uID):
+	user = get_user_by_id(uID)
+	return user.quizzes
 
 # Secondary functions
 

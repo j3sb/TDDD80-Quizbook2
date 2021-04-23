@@ -19,13 +19,27 @@ quiz_to_answer = db.Table('quiz_to_answer',
 	db.Column(
 		'quiz',
 		db.Integer,
-		db.ForeignKey('Quiz.id')
+		db.ForeignKey('Question.id')
 	),
 	
 	db.Column(
 		'answer',
 		db.Integer,
 		db.ForeignKey('Answer.id')
+	)
+)
+
+quiz_to_question = db.Table('quiz_to_question',
+	db.Column(
+		'quiz',
+		db.Integer,
+		db.ForeignKey('Quiz.id')
+	),
+	
+	db.Column(
+		'question',
+		db.Integer,
+		db.ForeignKey('Question.id')
 	)
 )
 
@@ -72,12 +86,41 @@ comment_to_user = db.Table('comment_to_user',
 	)
 )
 
+user_to_follow = db.Table('user_to_follow',
+	db.Model.metadata,
+	db.Column(
+		'user',
+		db.Integer,
+		db.ForeignKey('User.id'),
+	),
+	db.Column(
+		'follow',
+		db.Integer,
+		db.ForeignKey('User.id'),
+	)
+)
+
+user_to_friend = db.Table('user_to_friend',
+	db.Model.metadata,
+	db.Column(
+		'user',
+		db.Integer,
+		db.ForeignKey('User.id')
+	),
+	db.Column(
+		'friend',
+		db.Integer,
+		db.ForeignKey('User.id')
+	)
+)
+
+
 class Comment(db.Model):
 	__tablename__ = "Comment"
 
 	id = db.Column(db.Integer, primary_key = True)
 	
-	userid = db.relationship(
+	author = db.relationship(
 		'User',
 		secondary=comment_to_user, 
 		backref="comments",
@@ -95,19 +138,33 @@ class Answer(db.Model):
 	answer = db.Column(db.String(), nullable = False)
 	isTrue = db.Column(db.Boolean(), nullable = False)
 
+class Question(db.Model):
+	__tablename__ = "Question"
+
+	id = db.Column(db.Integer, primary_key = True)
+
+	question = db.Column(db.String(), nullable = False)
+	question_type = db.Column(db.Integer(), nullable = False) # 0 = 1 choice, 1 = multiple choice, 2 = input answer
+	
+	answer = db.relationship(
+		'Answer',
+		secondary=quiz_to_answer, 
+		backref="quiz",
+		lazy = "subquery"
+	)
+
 class Quiz(db.Model):
 	__tablename__ = "Quiz"
 
 	id = db.Column(db.Integer, primary_key = True)
 
-	question = db.Column(db.String(), nullable = False)
-	qustion_type = db.Column(db.Integer(), nullable = False) # 0 = 1 choice, 1 = multiple choice, 2 = input answer
-	answer = db.relationship(
-		'Answer',
-		secondary=quiz_to_answer, 
-		backref="Quiz",
+	question = db.relationship(
+		'Question',
+		secondary=quiz_to_question, 
+		backref="quiz",
 		lazy = "subquery"
 	)
+	
 	timestamp = db.Column(db.DateTime(), nullable = False)
 	likes = db.Column(db.Integer(), nullable = False)
 	comment = db.relationship(
@@ -131,6 +188,13 @@ def to_List_Of_Ids(l):
 		temp.append(element.id)
 	return temp
 	
+	"""
+class OtherUser(db.Model):
+	__tablename__ = "OtherUser"
+
+	id = db.Column(db.Integer, primary_key = True)
+	user = db.relationship('User', foreign_keys='User.id')
+"""
 class User(db.Model):
 	__tablename__ = "User"
 	
@@ -139,9 +203,24 @@ class User(db.Model):
 	username = db.Column(db.String(), nullable = False)
 	password = db.Column(db.LargeBinary(), nullable = False)
 	salt = db.Column(db.String(), nullable = False)
-	friends = db.Column(db.String())
-	follows = db.Column(db.String())
+
+	friends = db.relationship(
+		'User',
+		secondary=user_to_friend,
+		foreign_keys='User.id',
+		primaryjoin = user_to_friend.c.user == id,
+		secondaryjoin = user_to_friend.c.friend == id,
+		lazy = "subquery"
+	)
 	
+	follows = db.relationship(
+		'User',
+		secondary=user_to_follow,
+		foreign_keys='User.id',
+		primaryjoin = user_to_follow.c.user == id,
+		secondaryjoin = user_to_follow.c.follow == id,
+		lazy = "subquery"
+	)
 
 	liked = db.relationship(
 		'Quiz',

@@ -1,7 +1,7 @@
 from flask import jsonify
 from flask import request
 
-from flask_jwt_extended import jwt_required, create_access_token, get_jwt_identity
+from flask_jwt_extended import jwt_required, create_access_token, get_jwt_identity, get_jwt
 
 from app import app, debug_flag
 import db_functions as db
@@ -18,6 +18,9 @@ def a():
 @app.route("/create_quiz", methods=["POST"])
 @jwt_required()
 def create_quiz():
+	user_identity = get_jwt_identity()
+	print(user_identity)
+	
 	return 200
 
 @app.route("/get_quizzes/<username>", methods=["GET"])

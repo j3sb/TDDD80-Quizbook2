@@ -91,7 +91,7 @@ def logout_user():
 
 	db.revoke_token(token_id, user_identity)
 
-	return "", 200
+	return "logout successful", 200
 
 
 @app.route("/reset", methods=["GET"])

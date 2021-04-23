@@ -28,6 +28,10 @@ print(loginUser.text)
 
 authToken = (loginUser.json())["token"]
 
+logoutUser = requests.post(URL + "user/login")
+
+print(loginUser.text)
+
 #test 404
 four04Test = requests.get(URL + "/69420")
 print(four04Test.status_code)#404

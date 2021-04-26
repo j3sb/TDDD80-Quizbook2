@@ -98,8 +98,12 @@ def get_user_liked(uID):
 	user = get_user_by_id(uID)
 	return user.liked
 
-def get_user_quizzes(uID):
+def get_user_quizzes_by_id(uID):
 	user = get_user_by_id(uID)
+	return user.quizzes
+
+def get_user_quizzes_by_name(name):
+	user = get_user_by_name(name)
 	return user.quizzes
 
 # Secondary functions

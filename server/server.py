@@ -19,18 +19,37 @@ def a():
 @jwt_required()
 def create_quiz():
 	user_identity = get_jwt_identity()
-	print(user_identity)
-	
-	return 200
+	print("identitiy: " + user_identity)
+
+	user = db.get_user_by_name(user_identity)
+	print(request.json)
+	if "quiz" in request.json and "title" in request.json:
+		quiz = user.add_quiz(request.json["quiz"], request.json["title"])
+		if quiz:
+			return "created quizz successfully", 200
+		else:
+			return "json object is not correct", 400
+	else:
+		return "need quiz and title in json object", 400
 
 @app.route("/get_quizzes/<username>", methods=["GET"])
 def get_quizzes(username):
-	
-	return 200
+	quizzes_list = db.get_user_quizzes_by_name(username)
+	quizzes = [quiz.toDict() for quiz in quizzes_list]
+	for quiz in quizzes:
+		print(quiz)
+	print(quizzes)
+	quizzes_dict = {"quizzes": quizzes}
+	print(quizzes_dict)
+	return quizzes_dict, 200
 
-@app.route("/quiz/<quiz_id>", methods=["GET"])
+@app.route("/get_quiz/<quiz_id>", methods=["GET"])
 def get_quiz(quiz_id):
-	return  200
+	quiz = db.get_quiz_by_id(quiz_id)
+	if quiz is not None:
+		return quiz.toDict(), 200
+	else:
+		return f"no quiz with id {quiz_id}", 404
 
 @app.route("/post_comment", methods=["POST"])
 @jwt_required()
@@ -54,7 +73,7 @@ def like():
 def add_user():
 	user = db.new_user(request.form["username"], request.form["password"])
 
-	if(not user):
+	if(not user): # checks that the username doesn't exist
 		return "user already exists", 409
 
 	#db.new_user(request.form["username"], request.form["password"])

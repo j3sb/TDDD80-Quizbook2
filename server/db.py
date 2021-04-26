@@ -1,4 +1,5 @@
 from app import app, db, jwt
+from datetime import datetime
 
 
 user_to_quiz = db.Table('user_to_quiz',
@@ -128,6 +129,13 @@ class Comment(db.Model):
 	)
 	timestamp = db.Column(db.DateTime, nullable = False)
 	comment = db.Column(db.String(), nullable = False)
+
+	def toDict(self):
+		return {
+			"id": self.id,
+			"author": self.author.toDict(),
+			"comment": self.comment
+		}
 	
 	
 class Answer(db.Model):
@@ -138,13 +146,20 @@ class Answer(db.Model):
 	answer = db.Column(db.String(), nullable = False)
 	isTrue = db.Column(db.Boolean(), nullable = False)
 
+	def toDict(self):
+		return {
+			"id": self.id,
+			"answer": self.answer,
+			"isTrue": self.isTrue
+		}
+
 class Question(db.Model):
 	__tablename__ = "Question"
 
 	id = db.Column(db.Integer, primary_key = True)
 
 	question = db.Column(db.String(), nullable = False)
-	question_type = db.Column(db.Integer(), nullable = False) # 0 = 1 choice, 1 = multiple choice, 2 = input answer
+	questionType = db.Column(db.Integer(), nullable = False) # 0 = 1 choice, 1 = multiple choice, 2 = input answer
 	
 	answer = db.relationship(
 		'Answer',
@@ -153,12 +168,22 @@ class Question(db.Model):
 		lazy = "subquery"
 	)
 
+	def toDict(self):
+		return {
+			"id": self.id,
+			"question": self.question,
+			"questionType": self.questionType,
+			"answer": [answer.toDict() for answer in self.answer]
+		}
+
 class Quiz(db.Model):
 	__tablename__ = "Quiz"
 
 	id = db.Column(db.Integer, primary_key = True)
+	
+	title = db.Column(db.String, nullable = False)
 
-	question = db.relationship(
+	questions = db.relationship(
 		'Question',
 		secondary=quiz_to_question, 
 		backref="quiz",
@@ -167,7 +192,7 @@ class Quiz(db.Model):
 	
 	timestamp = db.Column(db.DateTime(), nullable = False)
 	likes = db.Column(db.Integer(), nullable = False)
-	comment = db.relationship(
+	comments = db.relationship(
 		'Comment',
 		secondary=quiz_to_comment, 
 		backref="quiz",
@@ -177,8 +202,11 @@ class Quiz(db.Model):
 	def toDict(self):
 		return {
 			"id": self.id,
-			"answer": to_List_Of_Ids(self.answer),
-			"comments": to_List_Of_Ids(self.comment)
+			"title": self.title,
+			"questions": [question.toDict() for question in self.questions],
+			"timestamp": self.timestamp,
+			"likes": self.likes,
+			"comments": [comment.toDict() for comment in self.comments]
 		}
 
 
@@ -234,15 +262,58 @@ class User(db.Model):
 		backref="author",
 		lazy = "subquery"
 	)
-	
+
+	def add_quiz(self, questions, title):
+		quiz = Quiz(timestamp = datetime.now(), likes = 0, title = title)
+		for question in questions:
+			if question["type"] in type_to_int:
+				type_int = type_to_int[question["type"]]
+			else:
+				print("type is not correct")
+				return False
+
+			if "question" in question:
+				quest = Question(question = question["question"], questionType = type_int)
+			else:
+				print("question is not correct")
+				return False
+
+			if "answers" in question:
+				for ans in question["answers"]:
+					if "isTrue" in ans and "answer" in ans:
+						quest.answer.append(
+							Answer(answer = ans["answer"], isTrue = ans["isTrue"])
+						)
+					else:
+						print("answerrrrr is not correct")
+						return False
+			else:
+				print("answerssssss is not correct")
+				return False
+			quiz.questions.append(quest)
+
+		self.quizzes.append(quiz)
+		db.session.add(quiz)
+		db.session.commit()
+		return quiz
+
+
+
 	def toDict(self):
 		return {
 			"id": self.id,
 			"username": self.username,
-			"password": self.password,
-			"username": self.salt
+			"quizzes": [quiz.toDict() for quiz in self.quizzes],
+			"likes": [like.toDict() for like in self.likes],
+			"friends": [friend.toDict() for friend in self.friends],
+			"likes": [follow.toDict() for follow in self.follows]
 		}
 
+type_to_int = {
+	"singleanswer": 0,
+	"multianswer": 1,
+	"inputanswer": 2
+}
 
 class TokenBlacklist(db.Model):
 	id = db.Column(db.Integer, primary_key=True)

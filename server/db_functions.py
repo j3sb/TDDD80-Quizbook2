@@ -11,11 +11,12 @@ def query_comments():
 	return Comment.query
 
 def get_comment(cID):
+	comment.author.append()
 	return Comment.query.filter(Comment.id == cID).first()
 
-def add_comment(new_comment, user_id):
-	comment = Comment(comment = new_comment, timestamp = datetime.now())
-	comment.userid.append(user_id)
+def add_comment(author, new_comment, quiz):
+	comment = Comment(author = author, comment = new_comment, timestamp = datetime.now())
+	quiz.comments.append(comment)
 	db.session.add(comment)
 	db.session.commit()
 	return comment
@@ -39,6 +40,94 @@ def get_quiz_likes(qID):
 def get_quiz_timestamp(qID):
 	quiz = get_quiz_by_id(qID)
 	return quiz.timestamp
+
+def add_quiz(author, questions, title):
+	quiz = Quiz(author = author, timestamp = datetime.now(), likes = 0, title = title)
+	for question in questions:
+		if question["type"] in type_to_int:
+			type_int = type_to_int[question["type"]]
+		else:
+			print("type is not correct")
+			return False
+
+		if "question" in question:
+			quest = Question(question = question["question"], questionType = type_int)
+		else:
+			print("question is not correct")
+			return False
+
+		if "answers" in question:
+			for ans in question["answers"]:
+				if "isTrue" in ans and "answer" in ans:
+					quest.answer.append(
+						Answer(answer = ans["answer"], isTrue = ans["isTrue"])
+					)
+				else:
+					print("answerrrrr is not correct")
+					return False
+		else:
+			print("answerssssss is not correct")
+			return False
+		quiz.questions.append(quest)
+
+	author.quizzes.append(quiz)
+	db.session.add(quiz)
+	db.session.commit()
+	return quiz
+
+def dislike_quiz(user, quiz):
+	# kolla om den har redan dislikat
+	for liked_quiz in user.likes:
+		if liked_quiz.quiz.id == quiz.id:
+			if liked_quiz.value is None:
+				liked_quiz.value = False
+				quiz.likes -= 1
+				db.session.commit()
+				return
+
+			elif liked_quiz.value == True:
+				liked_quiz.value = False
+				quiz.likes -= 2
+				db.session.commit()
+				return
+
+			elif liked_quiz.value == False:
+				liked_quiz.value = None
+				quiz.likes += 1
+				db.session.commit()
+				return
+
+	new_liked_quiz = LikedQuiz(quiz = quiz, value = False)
+	user.likes.append(new_liked_quiz)
+	quiz.likes -= 1
+	db.session.commit()
+		
+def like_quiz(user, quiz):
+	for liked_quiz in user.likes:
+		if liked_quiz.quiz.id == quiz.id:
+			if liked_quiz.value is None:
+				liked_quiz.value = True
+				quiz.likes += 1
+				db.session.commit()
+				return
+
+			elif liked_quiz.value == False:
+				liked_quiz.value = True
+				quiz.likes += 2
+				db.session.commit()
+				return
+
+			elif liked_quiz.value == True:
+				liked_quiz.value = None
+				quiz.likes -= 1
+				db.session.commit()
+				return
+	
+	new_liked_quiz = LikedQuiz(quiz = quiz, value = True)
+	user.likes.append(new_liked_quiz)
+	quiz.likes += 1
+	db.session.commit()
+
 
 # ----- QUESTION FUNCTIONS ----- from one Quiz
 def get_question_by_id(qID):
@@ -85,6 +174,44 @@ def add_user(name, hash, hashSalt):
 	db.session.add(user)
 	db.session.commit()
 	return user
+	
+def add_follow(user, to_follow):
+	if to_follow not in user.follows:
+		user.follows.append(to_follow)
+		db.session.commit()
+
+def add_friend(user, to_friend):
+	if to_friend not in user.friends:
+		user.friends.append(to_friend)
+		to_friend.friends.append(user)
+		db.session.commit()
+
+def remove_friend_request(user, to_not_friend_request):
+	user.friend_requests.remove(to_not_friend_request)
+	db.session.commit()
+
+def remove_follow(user, to_not_follow):
+	if to_not_follow in user.follows:
+		user.follows.remove(to_not_follow)
+		db.session.commit()
+		return True
+	else:
+		return False
+
+def remove_friend(user, to_not_friend):
+	if to_not_friend in user.friends:
+		user.friends.remove(to_not_friend)
+		if user in to_not_friend.friends:
+			to_not_friend.friends.remove(user)
+		db.session.commit()
+		return True
+	else:
+		return False
+
+def add_friend_request(requested, requester):
+	if requested not in requester.friends:
+		requested.friend_requests.append(requester)
+		db.session.commit()	
 
 def get_user_friends(uID):
 	user = get_user_by_id(uID)
@@ -105,6 +232,14 @@ def get_user_quizzes_by_id(uID):
 def get_user_quizzes_by_name(name):
 	user = get_user_by_name(name)
 	return user.quizzes
+
+def get_user_friends_by_name(name):
+	user = get_user_by_name(name)
+	return user.friends
+
+def get_user_follows_by_name(name):
+	user = get_user_by_name(name)
+	return user.follows
 
 # Secondary functions
 

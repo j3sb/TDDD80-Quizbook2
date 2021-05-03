@@ -1,7 +1,7 @@
 from app import app, db, jwt
 from datetime import datetime
 
-
+"""
 user_to_quiz = db.Table('user_to_quiz',
 	db.Column(
 		'quiz',
@@ -15,34 +15,21 @@ user_to_quiz = db.Table('user_to_quiz',
 		db.ForeignKey('User.id')
 	)
 )
+"""
 
-quiz_to_answer = db.Table('quiz_to_answer',
+comment_to_user = db.Table('comment_to_user',
 	db.Column(
-		'quiz',
+		'comment',
 		db.Integer,
-		db.ForeignKey('Question.id')
+		db.ForeignKey('Comment.id')
 	),
-	
 	db.Column(
-		'answer',
+		'user',
 		db.Integer,
-		db.ForeignKey('Answer.id')
+		db.ForeignKey('User.id')
 	)
 )
 
-quiz_to_question = db.Table('quiz_to_question',
-	db.Column(
-		'quiz',
-		db.Integer,
-		db.ForeignKey('Quiz.id')
-	),
-	
-	db.Column(
-		'question',
-		db.Integer,
-		db.ForeignKey('Question.id')
-	)
-)
 
 user_to_like = db.Table('user_to_like',
 	db.Column(
@@ -61,31 +48,6 @@ user_to_like = db.Table('user_to_like',
 	)
 )
 
-quiz_to_comment = db.Table('quiz_to_comment',
-	db.Column(
-		'quiz',
-		db.Integer,
-		db.ForeignKey('Quiz.id')
-	),
-	db.Column(
-		'comment',
-		db.Integer,
-		db.ForeignKey('Comment.id')
-	)
-)
-
-comment_to_user = db.Table('comment_to_user',
-	db.Column(
-		'comment',
-		db.Integer,
-		db.ForeignKey('Comment.id')
-	),
-	db.Column(
-		'user',
-		db.Integer,
-		db.ForeignKey('User.id')
-	)
-)
 
 user_to_follow = db.Table('user_to_follow',
 	db.Model.metadata,
@@ -100,6 +62,7 @@ user_to_follow = db.Table('user_to_follow',
 		db.ForeignKey('User.id'),
 	)
 )
+
 
 user_to_friend = db.Table('user_to_friend',
 	db.Model.metadata,
@@ -116,6 +79,96 @@ user_to_friend = db.Table('user_to_friend',
 )
 
 
+user_to_friend_request = db.Table('user_to_friend_request',
+	db.Model.metadata,
+	db.Column(
+		'user',
+		db.Integer,
+		db.ForeignKey('User.id'),
+	),
+	db.Column(
+		'friend_request',
+		db.Integer,
+		db.ForeignKey('User.id'),
+	)
+)
+
+
+quiz_to_user = db.Table('quiz_to_user',
+	db.Column(
+		'user',
+		db.Integer,
+		db.ForeignKey('User.id')
+	),
+	
+	db.Column(
+		'quizzes',
+		db.Integer,
+		db.ForeignKey('Quiz.id')
+	)
+)
+
+
+quiz_to_answer = db.Table('quiz_to_answer',
+	db.Column(
+		'quiz',
+		db.Integer,
+		db.ForeignKey('Question.id')
+	),
+	
+	db.Column(
+		'answer',
+		db.Integer,
+		db.ForeignKey('Answer.id')
+	)
+)
+
+
+quiz_to_comment = db.Table('quiz_to_comment',
+	db.Column(
+		'quiz',
+		db.Integer,
+		db.ForeignKey('Quiz.id')
+	),
+	db.Column(
+		'comment',
+		db.Integer,
+		db.ForeignKey('Comment.id')
+	)
+)
+
+
+quiz_to_question = db.Table('quiz_to_question',
+	db.Column(
+		'quiz',
+		db.Integer,
+		db.ForeignKey('Quiz.id')
+	),
+	
+	db.Column(
+		'question',
+		db.Integer,
+		db.ForeignKey('Question.id')
+	)
+)
+
+
+class LikedQuiz(db.Model):
+	__tablename__ = "LikedQuiz"
+	user_id = db.Column(db.Integer, db.ForeignKey('User.id'), primary_key=True)
+	quiz_id = db.Column(db.Integer, db.ForeignKey('Quiz.id'), primary_key=True)
+	
+	quiz = db.relationship("Quiz")
+	value = db.Column(db.Boolean, nullable = True)
+
+	def toDict(self):
+		return {
+			"user_id": self.user_id,
+			"quiz_id": self.quiz_id,
+			"value": self.value
+		}
+		
+
 class Comment(db.Model):
 	__tablename__ = "Comment"
 
@@ -125,6 +178,7 @@ class Comment(db.Model):
 		'User',
 		secondary=comment_to_user, 
 		backref="comments",
+		uselist=False,
 		lazy = "subquery"
 	)
 	timestamp = db.Column(db.DateTime, nullable = False)
@@ -133,7 +187,7 @@ class Comment(db.Model):
 	def toDict(self):
 		return {
 			"id": self.id,
-			"author": self.author.toDict(),
+			"author_id": self.author.id,
 			"comment": self.comment
 		}
 	
@@ -183,10 +237,17 @@ class Quiz(db.Model):
 	
 	title = db.Column(db.String, nullable = False)
 
+	author = db.relationship(
+		'User',
+		secondary=quiz_to_user,
+		uselist=False,
+		back_populates="quizzes",
+		lazy = "subquery"
+	)
+
 	questions = db.relationship(
 		'Question',
-		secondary=quiz_to_question, 
-		backref="quiz",
+		secondary=quiz_to_question,
 		lazy = "subquery"
 	)
 	
@@ -194,8 +255,7 @@ class Quiz(db.Model):
 	likes = db.Column(db.Integer(), nullable = False)
 	comments = db.relationship(
 		'Comment',
-		secondary=quiz_to_comment, 
-		backref="quiz",
+		secondary=quiz_to_comment,
 		lazy = "subquery"
 	)
 
@@ -203,6 +263,7 @@ class Quiz(db.Model):
 		return {
 			"id": self.id,
 			"title": self.title,
+			"author_id": self.author.id,
 			"questions": [question.toDict() for question in self.questions],
 			"timestamp": self.timestamp,
 			"likes": self.likes,
@@ -232,10 +293,23 @@ class User(db.Model):
 	password = db.Column(db.LargeBinary(), nullable = False)
 	salt = db.Column(db.String(), nullable = False)
 
+	quizzes = db.relationship(
+		"Quiz",
+		secondary=quiz_to_user,
+		back_populates="author"
+	)
+
+	friend_requests = db.relationship(
+		'User',
+		secondary=user_to_friend_request,
+		primaryjoin = user_to_friend_request.c.user == id,
+		secondaryjoin = user_to_friend_request.c.friend_request == id,
+		lazy = "subquery"
+	)
+
 	friends = db.relationship(
 		'User',
 		secondary=user_to_friend,
-		foreign_keys='User.id',
 		primaryjoin = user_to_friend.c.user == id,
 		secondaryjoin = user_to_friend.c.friend == id,
 		lazy = "subquery"
@@ -244,60 +318,14 @@ class User(db.Model):
 	follows = db.relationship(
 		'User',
 		secondary=user_to_follow,
-		foreign_keys='User.id',
 		primaryjoin = user_to_follow.c.user == id,
 		secondaryjoin = user_to_follow.c.follow == id,
 		lazy = "subquery"
 	)
 
-	liked = db.relationship(
-		'Quiz',
-		secondary=user_to_like,
-		lazy = "subquery"
+	likes = db.relationship(
+		'LikedQuiz'
 	)
-	
-	quizzes = db.relationship(
-		'Quiz',
-		secondary=user_to_quiz, 
-		backref="author",
-		lazy = "subquery"
-	)
-
-	def add_quiz(self, questions, title):
-		quiz = Quiz(timestamp = datetime.now(), likes = 0, title = title)
-		for question in questions:
-			if question["type"] in type_to_int:
-				type_int = type_to_int[question["type"]]
-			else:
-				print("type is not correct")
-				return False
-
-			if "question" in question:
-				quest = Question(question = question["question"], questionType = type_int)
-			else:
-				print("question is not correct")
-				return False
-
-			if "answers" in question:
-				for ans in question["answers"]:
-					if "isTrue" in ans and "answer" in ans:
-						quest.answer.append(
-							Answer(answer = ans["answer"], isTrue = ans["isTrue"])
-						)
-					else:
-						print("answerrrrr is not correct")
-						return False
-			else:
-				print("answerssssss is not correct")
-				return False
-			quiz.questions.append(quest)
-
-		self.quizzes.append(quiz)
-		db.session.add(quiz)
-		db.session.commit()
-		return quiz
-
-
 
 	def toDict(self):
 		return {
@@ -305,8 +333,9 @@ class User(db.Model):
 			"username": self.username,
 			"quizzes": [quiz.toDict() for quiz in self.quizzes],
 			"likes": [like.toDict() for like in self.likes],
-			"friends": [friend.toDict() for friend in self.friends],
-			"likes": [follow.toDict() for follow in self.follows]
+			"friends": [friend.id for friend in self.friends],
+			"friend requests": [request.id for request in self.friend_requests],
+			"likes": [follow.id for follow in self.follows]
 		}
 
 type_to_int = {

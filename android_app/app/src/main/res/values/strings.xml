@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Quizbook2</string>
+    <string-array name="hamburger_menu_items_array">
+        <item>Main feed</item>
+        <item>Search</item>
+        <item>Profile</item>
+    </string-array>
+    <string-array name="quizzes_item_array">
+        <item>Quiz 1</item>
+        <item>Quiz 2</item>
+        <item>Quiz 3</item>
+    </string-array>
 </resources>

@@ -15,6 +15,11 @@ def init_db():
 def a():
 	return "hello", 200
 
+@app.route("/test")
+def b():
+	return {"test": "hello world"}, 200
+
+
 @app.route("/create_quiz", methods=["POST"])
 @jwt_required()
 def create_quiz():

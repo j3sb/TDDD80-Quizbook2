@@ -14,16 +14,21 @@ public class QuizList extends ListActivity {
     //DEFINING A STRING ADAPTER WHICH WILL HANDLE THE DATA OF THE LISTVIEW
     ArrayAdapter<String> adapter;
 
-    CharSequence quizTitles;
+    String[] quizTitles;
 
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         setContentView(R.layout.quiz_list);
-        //quizTitles = getResources().getStringArray(R.array.hamburger_menu_items_array);
+        quizTitles = getResources().getStringArray(R.array.quizzes_item_array);
+        View qList  = findViewById(R.id.quizList);
+        for(String quizTitle: quizTitles){
+            addQuiz(qList, quizTitle);
+        }
         adapter = new ArrayAdapter<String>(this,
                 android.R.layout.simple_list_item_1,
                 listItems);
         setListAdapter(adapter);
+
         /*
         for(String quizName: quizzes.Title){
             addQuiz(view, quizName);

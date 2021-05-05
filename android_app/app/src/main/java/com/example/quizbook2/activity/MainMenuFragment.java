@@ -15,16 +15,6 @@ import com.example.quizbook2.R;
 public class MainMenuFragment extends Fragment {
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        if (savedInstanceState == null) {
-            Fragment newFragment = new QuizListFragment();
-            FragmentTransaction ft = getFragmentManager().beginTransaction();
-            ft.add(, newFragment).commit();
-        }
-    }
-    @Override
     public View onCreateView(
             LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState

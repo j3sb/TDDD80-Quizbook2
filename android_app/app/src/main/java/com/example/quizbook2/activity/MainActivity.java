@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
                 fragment = new MainMenuFragment();
                 break;
             case 1:
-                GsonRequest testRequest = new GsonRequest("http://192.168.0.102:5000/test", Request.Method.GET,
+                GsonRequest testRequest = new GsonRequest("https://quizbook2.herokuapp.com/test", Request.Method.GET,
                         Test.class,
                         null,
                         new Response.Listener<Test>() {

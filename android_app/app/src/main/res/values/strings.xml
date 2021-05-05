@@ -10,4 +10,5 @@
         <item>Quiz 2</item>
         <item>Quiz 3</item>
     </string-array>
+    <string name="server_url">https://quizbook2.herokuapp.com/</string>
 </resources>

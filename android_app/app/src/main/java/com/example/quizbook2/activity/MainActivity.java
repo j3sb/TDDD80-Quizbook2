@@ -1,4 +1,4 @@
-package com.example.quizbook2;
+package com.example.quizbook2.activity;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,6 +14,15 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.Volley;
+import com.example.quizbook2.R;
+import com.example.quizbook2.request.GsonRequest;
+import com.example.quizbook2.request.Test;
+
 public class MainActivity extends AppCompatActivity {
 
     private String[] mNavigationDrawerItemTitles;
@@ -24,10 +33,15 @@ public class MainActivity extends AppCompatActivity {
     private CharSequence mTitle;
     ActionBarDrawerToggle mDrawerToggle;
 
+    private RequestQueue queue;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.hamburger_menu);
+
+        queue = Volley.newRequestQueue(this);
+
         mTitle = mDrawerTitle = getTitle();
         mNavigationDrawerItemTitles = getResources().getStringArray(R.array.hamburger_menu_items_array);
         mDrawerLayout = findViewById(R.id.drawer_layout);
@@ -61,6 +75,13 @@ public class MainActivity extends AppCompatActivity {
 
     }
 
+    Response.ErrorListener errListener = new Response.ErrorListener() {
+        @Override
+        public void onErrorResponse(VolleyError error) {
+            error.printStackTrace();
+        }
+    };
+
     private void selectItem(int position) {
         System.out.println("selected");
 
@@ -71,6 +92,18 @@ public class MainActivity extends AppCompatActivity {
                 fragment = new MainMenuFragment();
                 break;
             case 1:
+                GsonRequest testRequest = new GsonRequest("http://192.168.0.102:5000/test", Request.Method.GET,
+                        Test.class,
+                        null,
+                        new Response.Listener<Test>() {
+                            @Override
+                            public void onResponse(Test response) {
+                                System.out.println("got reponse");
+                                response.testing();
+                            }
+                        },
+                        errListener);
+                queue.add(testRequest);
                 System.out.println(1 + " ommmggg");
                 break;
             case 2:

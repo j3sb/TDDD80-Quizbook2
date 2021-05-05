@@ -1,4 +1,4 @@
-package com.example.quizbook2;
+package com.example.quizbook2.activity;
 
 public class Hamburger_data {public int icon;
     public String name;

@@ -1,9 +1,13 @@
-package com.example.quizbook2;
+package com.example.quizbook2.activity;
 
 import android.app.ListActivity;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+
+import androidx.fragment.app.Fragment;
+
+import com.example.quizbook2.R;
 
 import java.util.ArrayList;
 
@@ -15,7 +19,9 @@ public class QuizList extends ListActivity {
     ArrayAdapter<String> adapter;
 
     String[] quizTitles;
-
+    /*public QuizList(QUIZZES){
+    }
+*/
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
         setContentView(R.layout.quiz_list);

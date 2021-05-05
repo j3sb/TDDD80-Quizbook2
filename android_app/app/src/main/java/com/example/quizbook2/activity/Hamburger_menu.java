@@ -1,4 +1,4 @@
-package com.example.quizbook2;
+package com.example.quizbook2.activity;
 
 import android.app.Activity;
 import android.content.Context;
@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.example.quizbook2.R;
 
 public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
 

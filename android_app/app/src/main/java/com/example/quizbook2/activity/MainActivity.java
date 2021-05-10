@@ -19,6 +19,7 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
+import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.Test;
 
 public class MainActivity extends AppCompatActivity {
@@ -106,15 +107,12 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case 1:
 
-                StandartRequest.getInstance(this).newRequestToQueue("https://quizbook2.herokuapp.com/test", Request.Method.GET,
-                        Test.class,
+                StandartRequest.getInstance(this).newRequestToQueue("https://quizbook2.herokuapp.com/get_quiz/1", Request.Method.GET,
+                        Quiz.class,
                         null,
-                        new Response.Listener<Test>() {
-                            @Override
-                            public void onResponse(Test response) {
-                                System.out.println("got reponse");
-                                response.testing();
-                            }
+                        response -> {
+                            System.out.println("got reponse" + response);
+                            System.out.println(response.getTimestamp());
                         });
                 System.out.println(1 + " ommmggg");
                 break;

@@ -15,7 +15,7 @@ def get_comment(cID):
 	return Comment.query.filter(Comment.id == cID).first()
 
 def add_comment(author, new_comment, quiz):
-	comment = Comment(author = author, comment = new_comment, timestamp = datetime.now())
+	comment = Comment(author = author, comment = new_comment, timestamp = datetime.now().timestamp())
 	quiz.comments.append(comment)
 	db.session.add(comment)
 	db.session.commit()
@@ -42,7 +42,7 @@ def get_quiz_timestamp(qID):
 	return quiz.timestamp
 
 def add_quiz(author, questions, title):
-	quiz = Quiz(author = author, timestamp = datetime.now(), likes = 0, title = title)
+	quiz = Quiz(author = author, timestamp = datetime.now().timestamp(), likes = 0, title = title)
 	for question in questions:
 		if question["type"] in type_to_int:
 			type_int = type_to_int[question["type"]]

@@ -181,13 +181,14 @@ class Comment(db.Model):
 		uselist=False,
 		lazy = "subquery"
 	)
-	timestamp = db.Column(db.DateTime, nullable = False)
+	timestamp = db.Column(db.Integer(), nullable = False)
 	comment = db.Column(db.String(), nullable = False)
 
 	def toDict(self):
 		return {
 			"id": self.id,
 			"author_id": self.author.id,
+			"timestamp": self.timestamp,
 			"comment": self.comment
 		}
 	
@@ -251,7 +252,7 @@ class Quiz(db.Model):
 		lazy = "subquery"
 	)
 	
-	timestamp = db.Column(db.DateTime(), nullable = False)
+	timestamp = db.Column(db.Integer(), nullable = False)
 	likes = db.Column(db.Integer(), nullable = False)
 	comments = db.relationship(
 		'Comment',

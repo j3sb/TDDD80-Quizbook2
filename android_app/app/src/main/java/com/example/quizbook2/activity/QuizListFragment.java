@@ -52,7 +52,7 @@ public class QuizListFragment extends ListFragment {
         }
         /*adapter = ArrayAdapter.createFromResource(getActivity(),
                 listItems, android.R.layout.simple_list_item_1);*/
-
+        System.out.println(listItems);
         adapter = new ArrayAdapter<String>(this.getContext(),
                 android.R.layout.simple_list_item_1,
                 listItems);

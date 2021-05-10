@@ -215,7 +215,7 @@ class Question(db.Model):
 	question = db.Column(db.String(), nullable = False)
 	questionType = db.Column(db.Integer(), nullable = False) # 0 = 1 choice, 1 = multiple choice, 2 = input answer
 	
-	answer = db.relationship(
+	answers = db.relationship(
 		'Answer',
 		secondary=quiz_to_answer, 
 		backref="quiz",
@@ -227,7 +227,7 @@ class Question(db.Model):
 			"id": self.id,
 			"question": self.question,
 			"questionType": self.questionType,
-			"answer": [answer.toDict() for answer in self.answer]
+			"answers": [answer.toDict() for answer in self.answers]
 		}
 
 class Quiz(db.Model):

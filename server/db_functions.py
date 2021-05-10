@@ -59,7 +59,7 @@ def add_quiz(author, questions, title):
 		if "answers" in question:
 			for ans in question["answers"]:
 				if "isTrue" in ans and "answer" in ans:
-					quest.answer.append(
+					quest.answers.append(
 						Answer(answer = ans["answer"], isTrue = ans["isTrue"])
 					)
 				else:

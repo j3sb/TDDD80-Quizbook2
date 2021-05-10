@@ -1,7 +1,7 @@
-package com.example.quizbook2.request;
+package com.example.quizbook2.request.data;
 
 public class Test {
-    String test;
+    private String test;
     public void testing(){
         System.out.println("test is: " + test);
     }

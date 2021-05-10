@@ -23,9 +23,4 @@ public class MainMenuFragment extends Fragment {
         System.out.println("onCreateview main");
         return inflater.inflate(R.layout.main_menu, container, false);
     }
-
-    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
-        System.out.println("onViewCreated main");
-        super.onViewCreated(view, savedInstanceState);
-    }
 }

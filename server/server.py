@@ -231,6 +231,7 @@ def rst():
 	return "https://www.youtube.com/watch?v=dQw4w9WgXcQ", 200
 
 
+app.debug = debug_flag
 if __name__ == "__main__":
-	app.debug = debug_flag
+	#app.debug = debug_flag
 	app.run()

@@ -335,7 +335,7 @@ class User(db.Model):
 			"quizzes": [quiz.toDict() for quiz in self.quizzes],
 			"likes": [like.toDict() for like in self.likes],
 			"friends": [friend.id for friend in self.friends],
-			"friend requests": [request.id for request in self.friend_requests],
+			"friend_requests": [request.id for request in self.friend_requests],
 			"likes": [follow.id for follow in self.follows]
 		}
 

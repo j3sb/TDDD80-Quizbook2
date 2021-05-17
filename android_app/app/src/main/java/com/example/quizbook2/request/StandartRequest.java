@@ -9,6 +9,7 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.ImageLoader;
+import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
 import java.util.Map;
@@ -64,7 +65,8 @@ public class StandartRequest {
     }
 
     public <T> void newRequestToQueue(String url, int method, Class<T> clazz,  Map<String, String> headers,  Response.Listener<T> listener){
-        GsonRequest request = new GsonRequest(url, method,
+        GsonRequest request = new GsonRequest(url,
+                method,
                 clazz,
                 headers,
                 listener,

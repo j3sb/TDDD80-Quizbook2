@@ -17,6 +17,9 @@ import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.LoginToken;
 import com.example.quizbook2.request.data.Quiz;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,20 +43,21 @@ public class LoginFragment extends Fragment {
         register.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
 
-                EditText username = getView().findViewById(R.id.username_login);
-                EditText password = getView().findViewById(R.id.password_login);
+                EditText usernameText = getView().findViewById(R.id.username_login);
+                EditText passwordText = getView().findViewById(R.id.password_login);
+                String username = usernameText.getText().toString();
+                String password = passwordText.getText().toString();
 
-                Map<String, String> headers = new HashMap();
-                headers.put("username", username.getText().toString());
-                headers.put("password", password.getText().toString());
-                System.out.println(headers.get("username"));
-
-                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.register), Request.Method.POST,
+                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
+                                getString(R.string.register) + "/" + username + "/" +
+                                password,
+                        Request.Method.POST,
                         LoginToken.class,
-                        headers,
+                        null,
                         response -> {
                             System.out.println("got reponse" + response);
                             System.out.println(response.getId());
+
                         });
             }
         });

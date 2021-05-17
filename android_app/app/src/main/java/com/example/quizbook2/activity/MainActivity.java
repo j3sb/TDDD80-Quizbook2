@@ -23,6 +23,8 @@ import com.example.quizbook2.request.data.LoginToken;
 import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.Test;
 
+import org.json.JSONException;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -111,11 +113,15 @@ public class MainActivity extends AppCompatActivity {
             case 1:
 
                 StandartRequest.getInstance(this).newRequestToQueue("https://quizbook2.herokuapp.com/get_quiz/1", Request.Method.GET,
-                        Quiz.class,
+                        null,
                         null,
                         response -> {
                             System.out.println("got reponse" + response);
-                            System.out.println(response.getTimestamp());
+                            try {
+                                System.out.println(response.get("timestamp"));
+                            } catch (JSONException e) {
+                                e.printStackTrace();
+                            }
                         });
                 System.out.println(1 + " ommmggg");
                 break;

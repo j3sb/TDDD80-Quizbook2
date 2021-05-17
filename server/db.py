@@ -336,7 +336,7 @@ class User(db.Model):
 			"likes": [like.toDict() for like in self.likes],
 			"friends": [friend.id for friend in self.friends],
 			"friend_requests": [request.id for request in self.friend_requests],
-			"likes": [follow.id for follow in self.follows]
+			"follows": [follow.id for follow in self.follows]
 		}
 
 type_to_int = {

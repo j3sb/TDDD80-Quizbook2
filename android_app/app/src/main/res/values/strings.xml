@@ -24,7 +24,18 @@
         <item>Quiz 3</item>
         <item>Quiz 4</item>
     </string-array>
-    <string name="previous">previous</string>
-    <string name="next">next</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="submit">Submit</string>
+    <string name="question">Question</string>
+    <string name="one_answer">Select one answer</string>
+    <string name="multi_answer">Select one or more answers</string>
+    <string name="input_answer">Input answer</string>
+    <string name="quiz_completed">Quiz Completed</string>
+    <string name="add_question">Add Question</string>
+    <string name="right_answer">Right Answer</string>
+    <string name="wrong_answer">Wrong Answer</string>
     <string name="server_url">https://quizbook2.herokuapp.com/</string>
+    <string name="register">create_user</string>
+    <string name="login">user/login</string>
 </resources>

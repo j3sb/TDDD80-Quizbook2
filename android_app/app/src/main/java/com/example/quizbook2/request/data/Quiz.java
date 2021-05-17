@@ -1,8 +1,7 @@
 package com.example.quizbook2.request.data;
 
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Date;
 
 public class Quiz {
     private int id;
@@ -42,11 +41,8 @@ public class Quiz {
         return questions;
     }
 
-    public String getTimestamp() {
-        System.out.println(timestamp);
-        System.out.println(Timestamp.from(Instant.now()));
-        System.out.println(Timestamp.valueOf(timestamp));
-        return timestamp;
+    public Date getTimestamp() {
+        return TimeStampConverter.parse(timestamp);
     }
 
     public int getLikes() {

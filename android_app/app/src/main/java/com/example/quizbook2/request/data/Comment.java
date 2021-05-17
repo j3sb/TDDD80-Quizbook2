@@ -1,5 +1,7 @@
 package com.example.quizbook2.request.data;
 
+import java.util.Date;
+
 public class Comment {
     private int id;
     private int author_id;
@@ -25,5 +27,9 @@ public class Comment {
 
     public String getComment() {
         return comment;
+    }
+
+    public Date getTimestamp() {
+        return TimeStampConverter.parse(timestamp);
     }
 }

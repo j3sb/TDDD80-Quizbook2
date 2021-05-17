@@ -19,8 +19,12 @@ import com.android.volley.Request;
 import com.android.volley.Response;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
+import com.example.quizbook2.request.data.LoginToken;
 import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.Test;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -35,13 +39,12 @@ public class MainActivity extends AppCompatActivity {
     private CharSequence mTitle;
     ActionBarDrawerToggle mDrawerToggle;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         System.out.println("onCreate mainact");
         super.onCreate(savedInstanceState);
-        System.out.println("set content view " + R.layout.hamburger_menu);
-        setContentView(R.layout.hamburger_menu);
+        System.out.println("set content view " + R.layout.overlay_hamburger_menu);
+        setContentView(R.layout.overlay_hamburger_menu);
 
         System.out.println("volley init");
 
@@ -65,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
         //getSupportActionBar().setDisplayHomeAsUpEnabled(false);
         //getSupportActionBar().setHomeButtonEnabled(true);
 
-        Hamburger_menu adapter = new Hamburger_menu(this, R.layout.list_view_item_row, drawerItem);
+        Hamburger_menu adapter = new Hamburger_menu(this, R.layout.overlay_list_view_item_row, drawerItem);
         mDrawerList.setAdapter(adapter);
         mDrawerList.setOnItemClickListener(new DrawerItemClickListener());
         mDrawerLayout = findViewById(R.id.drawer_layout);

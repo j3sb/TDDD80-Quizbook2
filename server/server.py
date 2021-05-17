@@ -90,10 +90,9 @@ def like(quiz_id):
 	return "liked quiz successfully", 200
 
 
-@app.route("/create_user", methods=["POST"])
-def add_user():
-	print("username:", request.form["username"])
-	user = db.new_user(request.form["username"], request.form["password"])
+@app.route("/create_user/<username>/<password>", methods=["POST"])
+def add_user(username, password):
+	user = db.new_user(username, password)
 
 	if(not user): # checks that the username doesn't exist
 		return "user already exists", 409
@@ -203,10 +202,9 @@ def remove_friend(user_id):
 	else:
 		return "failed to remove friend", 404
 
-@app.route("/user/login", methods=["POST"])
-def login_user():
-	username =	request.form["username"]
-	if(db.login(username, request.form["password"])):
+@app.route("/user/login/<username>/<password>", methods=["POST"])
+def login_user(username, password):
+	if(db.login(username, password)):
 		access_token = create_access_token(identity = username)
 		db.add_token(access_token, app.config['JWT_IDENTITY_CLAIM'])
 

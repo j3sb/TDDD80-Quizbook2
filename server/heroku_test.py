@@ -13,18 +13,11 @@ PASSWORD = "123togla123"
 
 
 # create user
-createUser = requests.post(URL + "create_user", data = {
-            "username": "" + USERNAME, # str(random.randint(0, 999999)),
-            "password": PASSWORD
-        })
+createUser = requests.post(URL + "create_user/" + USERNAME + "/" + PASSWORD)
 print("created user", createUser.text)
 
 # login
-login_user = requests.post(URL + "user/login",
-    data = {
-        "username": USERNAME,
-        "password": PASSWORD
-    })
+login_user = requests.post(URL + "user/login/" + USERNAME + "/" + PASSWORD)
 authToken = (login_user.json())["token"]
 
 print(login_user.text)
@@ -136,10 +129,7 @@ print(get_user.ok)
 
 FRIENDNAME = USERNAME + " friend (: " + str(random.randint(0, 999999))
 # create friend/follow
-create_friend = requests.post(URL + "create_user", data = {
-            "username": FRIENDNAME,
-            "password": PASSWORD
-        })
+create_friend = requests.post(URL + "create_user/" + FRIENDNAME + "/" + PASSWORD)
 print("created friend", create_friend.text)
 fID = create_friend.json()["id"]
 
@@ -158,11 +148,7 @@ add_follow = requests.post(URL + f"add_follow/{fID}",
 print(add_follow.text)
 
 # login as friend
-login_friend = requests.post(URL + "user/login",
-    data = {
-        "username": FRIENDNAME,
-        "password": PASSWORD
-    })
+login_friend = requests.post(URL + "user/login/" + FRIENDNAME + "/" + PASSWORD)
 friendAuthToken = (login_friend.json())["token"]
 
 print(login_friend.text)

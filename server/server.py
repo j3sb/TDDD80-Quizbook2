@@ -92,7 +92,7 @@ def like(quiz_id):
 
 @app.route("/create_user", methods=["POST"])
 def add_user():
-	print("username:", request.form("username"))
+	print("username:", request.form["username"])
 	user = db.new_user(request.form["username"], request.form["password"])
 
 	if(not user): # checks that the username doesn't exist

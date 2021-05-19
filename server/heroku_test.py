@@ -10,8 +10,6 @@ print(basicTest.text)
 USERNAME = "algot_360_ez"
 PASSWORD = "123togla123"
 
-
-
 # create user
 createUser = requests.post(URL + "create_user/" + USERNAME + "/" + PASSWORD)
 print("created user", createUser.text)

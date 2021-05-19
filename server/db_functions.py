@@ -242,7 +242,7 @@ def get_user_follows_by_name(name):
 	return user.follows
 
 def search_username(username):
-	return User.query.filter(User.username.like(username)).all()
+	return User.query.filter(User.username.like("%" + username + "%")).all()
 	
 
 # Secondary functions

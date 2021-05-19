@@ -208,7 +208,7 @@ def login_user(username, password):
 		access_token = create_access_token(identity = username)
 		db.add_token(access_token, app.config['JWT_IDENTITY_CLAIM'])
 
-		return {"token": access_token}, 200
+		return {"token": access_token, "id": db.get_user_by_name(username).id}, 200
 	else:
 		return "login failed", 403
 
@@ -222,6 +222,12 @@ def logout_user():
 
 	return "logout successful", 200
 
+@app.route("/search/<username>", methods=["GET"])
+def search(username):
+	users = db.search_username(username)
+	user_list = [user.toDict() for user in users]
+	user_dict = {"users": user_list}
+	return user_dict, 200
 
 @app.route("/reset", methods=["GET"])
 def rst():

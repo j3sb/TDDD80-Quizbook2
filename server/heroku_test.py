@@ -2,7 +2,7 @@ import requests
 import json
 import random
 
-URL = "http://127.0.0.1:5000/"#"https://labbook3.herokuapp.com/"
+URL = "https://quizbook2.herokuapp.com/"#"http://127.0.0.1:5000/""
 
 basicTest = requests.get(URL)
 print(basicTest.text)
@@ -158,7 +158,7 @@ friend_self = requests.get(URL + "get_self",
 	headers = {
 		"Authorization": f"Bearer {friendAuthToken}" 
 	})
-friend_requests = friend_self.json()["friend requests"]
+friend_requests = friend_self.json()["friend_requests"]
 print(friend_requests)
 
 # accept friend requests
@@ -175,7 +175,7 @@ friends = requests.get(URL + "get_friends",
 		"Authorization": f"Bearer {authToken}" 
 	})
 print(friends.text)
-
+'''
 # remove friends
 friends_list = friends.json()["friends"]
 for friend in friends_list:
@@ -185,7 +185,7 @@ for friend in friends_list:
 	})
 	
 	print(remove_friend.text)
-
+'''
 # get follows
 follows = requests.get(URL + "get_follows",
 	headers = {
@@ -193,6 +193,7 @@ follows = requests.get(URL + "get_follows",
 	})
 print(follows.text)
 
+'''
 # remove follow
 follows_list = follows.json()["follows"]
 for follow in follows_list:
@@ -202,7 +203,7 @@ for follow in follows_list:
 	})
 	
 	print(remove_follow.text)
-
+'''
 # logout
 logoutUser = requests.post(URL + "user/logout",
 	headers = {

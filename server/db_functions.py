@@ -241,6 +241,10 @@ def get_user_follows_by_name(name):
 	user = get_user_by_name(name)
 	return user.follows
 
+def search_username(username):
+	return User.query.filter(User.username.like(username)).all()
+	
+
 # Secondary functions
 
 def salt_generator():

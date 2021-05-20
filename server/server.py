@@ -10,8 +10,6 @@ import db_functions as db
 def init_db():
 	db.reset_data_base()
 
-init_db()
-
 @app.route("/") # in tests
 def a():
 	return "hello", 200

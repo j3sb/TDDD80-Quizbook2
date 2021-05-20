@@ -12,6 +12,7 @@ import com.android.volley.toolbox.ImageLoader;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class StandartRequest {
@@ -64,13 +65,21 @@ public class StandartRequest {
         getRequestQueue().add(req);
     }
 
-    public <T> void newRequestToQueue(String url, int method, Class<T> clazz,  Map<String, String> headers,  Response.Listener<T> listener){
+    public <T> void newRequestToQueue(String url, int method, Class<T> clazz,  String token,  Response.Listener<T> listener, Response.ErrorListener errorListener){
+        Map<String, String> headers = null;
+        if(token != null){
+            headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + token);
+        }
+        if(errorListener == null){
+            errorListener = errListener;
+        }
         GsonRequest request = new GsonRequest(url,
                 method,
                 clazz,
                 headers,
                 listener,
-                errListener);
+                errorListener);
         addToRequestQueue(request);
     }
 

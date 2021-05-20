@@ -31,6 +31,8 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private final static int MAIN_MENU = 0;
+    private final static int SEARCH = 1;
+    private final static int PROFILE = 2;
     private final static int LOGIN = 3;
 
     private String[] mNavigationDrawerItemTitles;
@@ -82,7 +84,11 @@ public class MainActivity extends AppCompatActivity {
         String username = sp1.getString("Unm", null);
         String password = sp1.getString("Psw", null);
 
+        System.out.println("--------------------------------- login info: " + username + " " + password);
+
         if(username != null && password != null){
+            //login
+            //get uID
             selectItem(MAIN_MENU);
         }else{
             selectItem(LOGIN);
@@ -110,23 +116,11 @@ public class MainActivity extends AppCompatActivity {
             case MAIN_MENU:
                 fragment = new MainMenuFragment();
                 break;
-            case 1:
-
-                StandartRequest.getInstance(this).newRequestToQueue("https://quizbook2.herokuapp.com/get_quiz/1", Request.Method.GET,
-                        null,
-                        null,
-                        response -> {
-                            System.out.println("got reponse" + response);
-                            try {
-                                System.out.println(response.get("timestamp"));
-                            } catch (JSONException e) {
-                                e.printStackTrace();
-                            }
-                        });
-                System.out.println(1 + " ommmggg");
+            case SEARCH:
+                fragment = new SearchFragment();
                 break;
-            case 2:
-                System.out.println(2 + " ommmggg");
+            case PROFILE:
+                fragment = new ProfileFragment(true,-1);
                 break;
             case LOGIN:
                 fragment = new LoginFragment();

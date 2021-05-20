@@ -6,8 +6,10 @@
         <item>Profile</item>
         <item>Login</item>
     </string-array>
-    <string name="username_hint">Username</string>>
-    <string name="password_hint">Password</string>
+
+
+
+
     <string-array name="quizzes_item_array">
         <item>Quiz 1</item>
         <item>Quiz 2</item>
@@ -24,6 +26,8 @@
         <item>Quiz 3</item>
         <item>Quiz 4</item>
     </string-array>
+
+
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="submit">Submit</string>
@@ -35,7 +39,37 @@
     <string name="add_question">Add Question</string>
     <string name="right_answer">Right Answer</string>
     <string name="wrong_answer">Wrong Answer</string>
+    <string name="quizzes">Quizzes: </string>
+    <string name="friends">Friends: </string>
+    <string name="follows">Follows: </string>
+
+    <string name="username_hint">Username</string>>
+    <string name="password_hint">Password</string>
+    <string name="login_fail">Failed to login!</string>
+    <string name="login_succes">succesful login</string>
+    <string name="search_hint">Search</string>
+    <string name="not_logged_in">You need to be loogged in</string>
+
+    <string name="select">Select N answers</string>
+    <string name="select1">Select 1 answer</string>
+    <string name="select_multiple">Select multiple answers</string>
+    <string name="enter_ans">Enter your answer</string>
+    <string name="text_here">Enter your answer here</string>
+    <string name="comment">Comment</string>
+    <string name="like">like</string>
+    <string name="dislike">dislike</string>
+    <string name="retry">retry</string>
+
+
     <string name="server_url">https://quizbook2.herokuapp.com/</string>
-    <string name="register">create_user</string>
-    <string name="login">user/login</string>
+    <string name="register">create_user/</string>
+    <string name="login">user/login/</string>
+    <string name="get_self">get_self</string>
+    <string name="get_user">get_user/</string>
+    <string name="get_quizzes">get_quizzes/</string>
+    <string name="add_friend">add_friend/</string>
+    <string name="add_follow">add_follow/</string>
+    <string name="search_for">search/</string>
+    <string name="like_url">like/</string>
+    <string name="dislike_url">dislike/</string>
 </resources>

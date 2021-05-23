@@ -5,6 +5,7 @@ import java.util.ArrayList;
 public class Question {
     private int id;
     private String question;
+
     private int questionType;
 
     @Override
@@ -15,6 +16,18 @@ public class Question {
                 ", questionType=" + questionType +
                 ", answers=" + answers +
                 '}';
+    }
+
+    public void setQuestion(String question) {
+        this.question = question;
+    }
+
+    public void setQuestionType(int questionType) {
+        this.questionType = questionType;
+    }
+
+    public void setAnswers(ArrayList<Answer> answers) {
+        this.answers = answers;
     }
 
     public int getId() {

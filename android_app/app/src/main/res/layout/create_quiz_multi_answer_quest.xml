@@ -6,7 +6,7 @@
     android:layout_height="match_parent">
 
     <EditText
-        android:id="@+id/mul_question"
+        android:id="@+id/mul_question_text"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ems="10"
@@ -67,7 +67,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.1"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/mul_question" />
+        app:layout_constraintTop_toBottomOf="@+id/mul_question_text" />
 
     <EditText
         android:id="@+id/mul_answer_r2"

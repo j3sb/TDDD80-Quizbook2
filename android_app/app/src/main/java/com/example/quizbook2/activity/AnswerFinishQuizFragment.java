@@ -58,7 +58,7 @@ public class AnswerFinishQuizFragment extends Fragment {
                     token,
                     response -> {
                         for (Like like: response.getLikes()) {
-                            if(like.getQuiz().getId() == quiz.getId()){
+                            if(like.getQuiz_id() == quiz.getId()){
                                 if(like.isValue()){
                                     this.like = 1;
                                 }else{
@@ -80,7 +80,7 @@ public class AnswerFinishQuizFragment extends Fragment {
                         void.class,
                         token,
                         response -> {
-                            System.out.println(response);
+                            like();
                         },
                         null
                 );
@@ -94,7 +94,7 @@ public class AnswerFinishQuizFragment extends Fragment {
                         void.class,
                         token,
                         response -> {
-                            System.out.println(response);
+                            dislike();
                         },
                         null
                 );
@@ -102,10 +102,10 @@ public class AnswerFinishQuizFragment extends Fragment {
 
             Button comment = (Button) getView().findViewById(R.id.comment);
             comment.setOnClickListener(v ->{
-            /*
+
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
-            fragmentManager.beginTransaction().replace(R.id.content_frame, new CommentFragment()).commit());
-             */
+            fragmentManager.beginTransaction().replace(R.id.content_frame, new CommentFragment(quiz)).commit();
+
             });
         }else{
 
@@ -184,6 +184,6 @@ public class AnswerFinishQuizFragment extends Fragment {
 
     private void setNewLikes(int likes){
         TextView likeCount = getView().findViewById(R.id.like_count);
-        likeCount.setText(String.valueOf(likes));
+        likeCount.setText(getString(R.string.like) + ": " + likes);
     }
 }

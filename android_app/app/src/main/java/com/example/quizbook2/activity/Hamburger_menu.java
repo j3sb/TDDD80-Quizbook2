@@ -28,7 +28,6 @@ public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-        System.out.println("getView");
 
         LayoutInflater inflater = ((Activity) mContext).getLayoutInflater();
         View listItem = inflater.inflate(layoutResourceId, parent, false);
@@ -41,8 +40,6 @@ public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
 
         imageViewIcon.setImageResource(folder.icon);
         textViewName.setText(folder.name);
-
-        System.out.println("getView end");
         return listItem;
     }
 }

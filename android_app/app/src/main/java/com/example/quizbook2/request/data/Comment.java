@@ -5,16 +5,29 @@ import java.util.Date;
 public class Comment {
     private int id;
     private int author_id;
+    private String author_username;
     private String comment;
     private String timestamp;
 
+    public Comment(int id, int author_id, String comment, String timestamp) {
+        this.id = id;
+        this.author_id = author_id;
+        this.comment = comment;
+        this.timestamp = timestamp;
+    }
+
     @Override
     public String toString() {
-        return "Comment{" +
-                "id=" + id +
-                ", author_id=" + author_id +
-                ", comment='" + comment + '\'' +
-                '}';
+        return
+                author_username + ": " + comment;
+    }
+
+    public void setAuthor_username(String author_username) {
+        this.author_username = author_username;
+    }
+
+    public String getAuthor_username() {
+        return author_username;
     }
 
     public int getId() {

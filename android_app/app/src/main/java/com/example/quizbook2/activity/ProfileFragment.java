@@ -16,6 +16,7 @@ import androidx.fragment.app.FragmentManager;
 import com.android.volley.Request;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
+import com.example.quizbook2.request.data.Nothing;
 import com.example.quizbook2.request.data.User;
 
 public class ProfileFragment extends Fragment {
@@ -104,7 +105,7 @@ public class ProfileFragment extends Fragment {
         add_friend.setOnClickListener(v -> {
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_friend) + userId,
                     Request.Method.POST,
-                    null,
+                    Nothing.class,
                     token,
                     null,
                     null);
@@ -114,7 +115,7 @@ public class ProfileFragment extends Fragment {
         add_follow.setOnClickListener(v -> {
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_follow) + userId,
                     Request.Method.POST,
-                    null,
+                    Nothing.class,
                     token,
                     null,
                     null);

@@ -25,4 +25,13 @@ public class Answer {
     public boolean isTrue() {
         return isTrue;
     }
+
+    public void setAnswer(String answer) {
+        this.answer = answer;
+    }
+
+    public void setTrue(boolean aTrue) {
+        isTrue = aTrue;
+    }
+
 }

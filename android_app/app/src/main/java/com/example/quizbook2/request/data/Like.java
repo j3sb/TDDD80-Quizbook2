@@ -1,11 +1,11 @@
 package com.example.quizbook2.request.data;
 
 public class Like {
-    private Quiz quiz;
+    private int quiz_id;
     private boolean value;
 
-    public Quiz getQuiz() {
-        return quiz;
+    public int getQuiz_id() {
+        return quiz_id;
     }
 
     public boolean isValue() {

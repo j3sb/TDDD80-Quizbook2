@@ -61,7 +61,9 @@ public class LoginFragment extends Fragment {
 
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                     SharedPreferences.Editor edit = preferences.edit();
+                    System.out.println(username);
                     edit.putString("username", username);
+                    System.out.println(password);
                     edit.putString("password", password);
                     edit.putString("loginToken", response.getToken());
                     edit.putString("uID", String.valueOf(response.getId()));

@@ -42,6 +42,10 @@
     <string name="quizzes">Quizzes: </string>
     <string name="friends">Friends: </string>
     <string name="follows">Follows: </string>
+    <string name="one_ans_quiz">+ single question</string>
+    <string name="multi_ans_quiz">+ multi question</string>
+    <string name="input_ans_quiz">+ input question</string>
+    <string name="publish_quiz">publish quiz</string>
 
     <string name="username_hint">Username</string>>
     <string name="password_hint">Password</string>
@@ -61,6 +65,7 @@
     <string name="retry">retry</string>
 
 
+
     <string name="server_url">https://quizbook2.herokuapp.com/</string>
     <string name="register">create_user/</string>
     <string name="login">user/login/</string>
@@ -72,4 +77,6 @@
     <string name="search_for">search/</string>
     <string name="like_url">like/</string>
     <string name="dislike_url">dislike/</string>
+    <string name="post_comment">post_comment/</string>
+
 </resources>

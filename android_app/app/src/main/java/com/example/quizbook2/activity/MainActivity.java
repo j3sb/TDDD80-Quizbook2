@@ -9,11 +9,13 @@ import androidx.fragment.app.FragmentManager;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import com.android.volley.Request;
 import com.android.volley.Response;
@@ -79,16 +81,35 @@ public class MainActivity extends AppCompatActivity {
         //mDrawerLayout.addDrawerListener(mDrawerToggle);
         setupDrawerToggle();
 
-        SharedPreferences sp1 = this.getSharedPreferences("Login", MODE_PRIVATE);
+        SharedPreferences sp1 = PreferenceManager.getDefaultSharedPreferences(this);
 
-        String username = sp1.getString("Unm", null);
-        String password = sp1.getString("Psw", null);
+        String username = sp1.getString("username", null);
+        String password = sp1.getString("password", null);
 
         System.out.println("--------------------------------- login info: " + username + " " + password);
+        System.out.println();
 
         if(username != null && password != null){
             //login
-            //get uID
+            StandartRequest.getInstance(this).newRequestToQueue(getString(R.string.server_url) +
+                            getString(R.string.login) + username + "/" +
+                            password,
+                    Request.Method.POST,
+                    LoginToken.class,
+                    null,
+                    response -> {
+                        System.out.println("got reponse" + response);
+                        System.out.println(response.getToken());
+
+                        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
+                        SharedPreferences.Editor edit = preferences.edit();
+                        edit.putString("loginToken", response.getToken());
+                        edit.putString("uID", String.valueOf(response.getId()));
+                        edit.commit();
+
+
+                    },
+                    null);
             selectItem(MAIN_MENU);
         }else{
             selectItem(LOGIN);

@@ -75,7 +75,7 @@ def dislike(quiz_id):
 
 	db.dislike_quiz(user, quiz)
 
-	return  "disliked quiz successfully", 200
+	return "disliked quiz successfully", 200
 		
 @app.route("/like/<quiz_id>", methods=["POST"])
 @jwt_required()

@@ -1,26 +1,36 @@
 package com.example.quizbook2.activity;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
 
+import com.android.volley.Request;
 import com.example.quizbook2.R;
+import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.Comment;
 import com.example.quizbook2.request.data.Quiz;
+import com.example.quizbook2.request.data.User;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 
 public class CommentFragment extends Fragment {
     //LIST OF ARRAY STRINGS WHICH WILL SERVE AS LIST ITEMS
-    List<String> listItems = new ArrayList<String>();
+    List<Comment> listItems = new ArrayList<>();
 
     //DEFINING A STRING ADAPTER WHICH WILL HANDLE THE DATA OF THE LISTVIEW
-    ArrayAdapter<String> adapter;
+    ArrayAdapter<Comment> adapter;
     private Quiz quiz;
     public CommentFragment(Quiz quiz){
         this.quiz = quiz;
@@ -32,29 +42,101 @@ public class CommentFragment extends Fragment {
         super.onCreateView(inflater, container, savedInstanceState);
         System.out.println("fraglist oncreateview ------------------------------------------------------------------");
 
-        return inflater.inflate(R.layout.quiz_list, container, false);
+        return inflater.inflate(R.layout.comments, container, false);
     }
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-
-        for(Comment comment: quiz.getComments()){
-            showComments(quiz.getTitle());
-        }
-
         System.out.println(listItems);
-        adapter = new ArrayAdapter<String>(this.getContext(),
+        adapter = new ArrayAdapter<>(this.getContext(),
                 android.R.layout.simple_list_item_1,
                 listItems);
-        //setListAdapter(adapter);
-        adapter.notifyDataSetChanged();
+        ListView commentList = (ListView) getView().findViewById(R.id.comment_list);
+        commentList.setAdapter(adapter);
 
+
+        for(Comment comment: quiz.getComments()){
+
+            SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+            String token = preferences.getString("loginToken", null);
+            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
+                            getString(R.string.get_user) + comment.getAuthor_id(),
+                    Request.Method.GET,
+                    User.class,
+                    token,
+                    response -> {
+                        showComments(comment, response.getUsername());
+                    },
+                    null
+            );
+
+        }
 
     }
-    public void showComments(String quizTitle) {
 
-        listItems.add(quizTitle);
+    public void onViewCreated (View view,
+                               Bundle savedInstanceState){
+        Button comment = (Button) getView().findViewById(R.id.comment_post);
+        comment.setOnClickListener(v -> {
+            TextView newComment = getView().findViewById(R.id.newComment);
+            addComment(newComment.getText().toString());
+        });
+    }
+
+    public void showComments(Comment comment, String author) {
+        comment.setAuthor_username(author);
+        listItems.add(comment);
+        listItems.sort((o1, o2) -> {
+            System.out.println(o1.getTimestamp() + " or " + o2.getTimestamp());
+            if (o1.getTimestamp().after(o2.getTimestamp())){
+                return 1;
+            }else if(o1.getTimestamp().before(o2.getTimestamp())){
+                return -1;
+            }
+            return 0;
+        });
+        /*adapter.sort((o1, o2) -> {
+            System.out.println(o1.getTimestamp() + " or " + o2.getTimestamp());
+            if (o1.getTimestamp().after(o2.getTimestamp())){
+                return 0;
+            }
+            return 1;
+        });*/
+        System.out.println(listItems);
+        adapter.notifyDataSetChanged();
+
+        System.out.println(comment + "****************************************************");
+    }
+
+    public void addComment(String newComment){
+
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+        String token = preferences.getString("loginToken", null);
+        StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
+                        getString(R.string.get_self),
+                Request.Method.GET,
+                User.class,
+                token,
+                response -> {
+                    Comment comment = new Comment(0, response.getId(), newComment, new Date().toString());
+                    comment.setAuthor_username(response.getUsername());
+                    listItems.add(comment);
+                    adapter.notifyDataSetChanged();
+                    System.out.println(comment + "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
+                },
+                null
+        );
+        StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
+                        getString(R.string.post_comment) + quiz.getId() + "/" + newComment,
+                Request.Method.POST,
+                Comment.class,
+                token,
+                response -> {
+                    System.out.println("Great Success");
+                },
+                null
+        );
     }
 }

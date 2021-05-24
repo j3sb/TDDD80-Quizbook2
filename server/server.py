@@ -32,8 +32,10 @@ def create_quiz():
 		if quiz:
 			return "created quizz successfully", 200
 		else:
+			print("a")
 			return "json object is not correct", 400
 	else:
+		print("b")
 		return "need quiz and title in json object", 400
 
 @app.route("/get_quizzes/<user_id>", methods=["GET"])

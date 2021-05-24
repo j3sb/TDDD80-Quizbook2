@@ -44,6 +44,7 @@ def get_quiz_timestamp(qID):
 def add_quiz(author, questions, title):
 	quiz = Quiz(author = author, timestamp = datetime.now().timestamp(), likes = 0, title = title)
 	for question in questions:
+		print(question)
 		if question["questionType"] in type_to_int:
 			type_int = type_to_int[question["questionType"]]
 		else:

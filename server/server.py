@@ -27,8 +27,8 @@ def create_quiz():
 
 	print(request.json)
 	
-	if "quiz" in request.json and "title" in request.json:
-		quiz = db.add_quiz(user, request.json["quiz"], request.json["title"])
+	if "title" in request.json:
+		quiz = db.add_quiz(user, request.json, request.json["title"])
 		if quiz:
 			return "created quizz successfully", 200
 		else:

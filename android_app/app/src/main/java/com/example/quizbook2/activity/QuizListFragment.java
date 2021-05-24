@@ -54,6 +54,16 @@ public class QuizListFragment extends ListFragment {
                 android.R.layout.simple_list_item_1,
                 listItems);
 
+
+        quizzes.sort((o2, o1) -> {
+            System.out.println(o1.getTimestamp() + " or " + o2.getTimestamp());
+            if (o1.getTimestamp().after(o2.getTimestamp())){
+                return 1;
+            }else if(o1.getTimestamp().before(o2.getTimestamp())){
+                return -1;
+            }
+            return 0;
+        });
         for(Quiz quiz: quizzes){
             addQuiz(quiz);
         }
@@ -73,15 +83,6 @@ public class QuizListFragment extends ListFragment {
     public void addQuiz(Quiz quiz) {
 
         listItems.add(quiz);
-        listItems.sort((o2, o1) -> {
-            System.out.println(o1.getTimestamp() + " or " + o2.getTimestamp());
-            if (o1.getTimestamp().after(o2.getTimestamp())){
-                return 1;
-            }else if(o1.getTimestamp().before(o2.getTimestamp())){
-                return -1;
-            }
-            return 0;
-        });
 
         System.out.println(listItems);
         adapter.notifyDataSetChanged();

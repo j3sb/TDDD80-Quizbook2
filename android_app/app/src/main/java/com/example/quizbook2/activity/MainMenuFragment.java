@@ -43,8 +43,6 @@ public class MainMenuFragment extends Fragment {
                 User.class,
                 token,
                 response -> {
-                    System.out.println("got quiz " + response.getFollows());
-                    System.out.println("got quiz " + response.getFriends());
                     ArrayList<Integer> friendsAndFollows = response.getFriends();
                     friendsAndFollows.addAll(response.getFollows());
                     showQuizzes(friendsAndFollows);
@@ -52,7 +50,6 @@ public class MainMenuFragment extends Fragment {
                 null
         );
 
-        System.out.println("onCreateview main");
         return inflater.inflate(R.layout.main_menu, container, false);
     }
     //floatingActionButton
@@ -66,7 +63,6 @@ public class MainMenuFragment extends Fragment {
     }
     private void showQuizzes(ArrayList<Integer> followsAndFriends){
 
-        System.out.println("follows and friends: " + followsAndFriends);
 
         ArrayList<Quiz> quizzes = new ArrayList<>();
         
@@ -81,8 +77,6 @@ public class MainMenuFragment extends Fragment {
                         quizzes.addAll(follow_response.getQuizzes());
                         doneRequest.getAndIncrement();
                         // show quizzes
-                        System.out.println(doneRequest.get());
-                        System.out.println("size " + requestSize.get());
                         if (doneRequest.get() == requestSize.get()) {
                             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                             fragmentManager.beginTransaction().replace(R.id.quiz_list, new QuizListFragment(quizzes)).commit();

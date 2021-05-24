@@ -17,6 +17,7 @@ import com.android.volley.Request;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.Like;
+import com.example.quizbook2.request.data.Nothing;
 import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.User;
 
@@ -49,6 +50,15 @@ public class AnswerFinishQuizFragment extends Fragment {
 
         String token = preferences.getString("loginToken", null);
 
+
+        StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_quiz) + quiz.getId(),
+                Request.Method.GET,
+                Quiz.class,
+                token,
+                response -> this.quiz = response,
+                null
+        );
+
         if(token != null){
             // get right value for like
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
@@ -74,28 +84,26 @@ public class AnswerFinishQuizFragment extends Fragment {
 
             Button like = (Button) getView().findViewById(R.id.like);
             like.setOnClickListener(v -> {
+                like();
                 StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                                 getString(R.string.like_url) + quiz.getId(),
                         Request.Method.POST,
-                        void.class,
+                        Nothing.class,
                         token,
-                        response -> {
-                            like();
-                        },
+                        null,
                         null
                 );
             });
 
             Button dislike = (Button) getView().findViewById(R.id.dislike);
             dislike.setOnClickListener(v -> {
+                dislike();
                 StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                                 getString(R.string.dislike_url) + quiz.getId(),
                         Request.Method.POST,
-                        void.class,
+                        Nothing.class,
                         token,
-                        response -> {
-                            dislike();
-                        },
+                        null,
                         null
                 );
             });
@@ -104,7 +112,7 @@ public class AnswerFinishQuizFragment extends Fragment {
             comment.setOnClickListener(v ->{
 
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
-            fragmentManager.beginTransaction().replace(R.id.content_frame, new CommentFragment(quiz)).commit();
+            fragmentManager.beginTransaction().replace(R.id.content_frame, new CommentFragment(score, quiz)).commit();
 
             });
         }else{
@@ -184,6 +192,6 @@ public class AnswerFinishQuizFragment extends Fragment {
 
     private void setNewLikes(int likes){
         TextView likeCount = getView().findViewById(R.id.like_count);
-        likeCount.setText(getString(R.string.like) + ": " + likes);
+        likeCount.setText(String.valueOf(likes));
     }
 }

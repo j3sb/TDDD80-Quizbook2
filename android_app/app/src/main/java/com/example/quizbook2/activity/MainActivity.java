@@ -35,7 +35,8 @@ public class MainActivity extends AppCompatActivity {
     private final static int MAIN_MENU = 0;
     private final static int SEARCH = 1;
     private final static int PROFILE = 2;
-    private final static int LOGIN = 3;
+    private final static int FRIENDS = 3;
+    private final static int LOGIN = 4;
 
     private String[] mNavigationDrawerItemTitles;
     private DrawerLayout mDrawerLayout;
@@ -47,22 +48,15 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        System.out.println("onCreate mainact");
         super.onCreate(savedInstanceState);
-        System.out.println("set content view " + R.layout.overlay_hamburger_menu);
         setContentView(R.layout.overlay_hamburger_menu);
 
-        System.out.println("volley init");
-
-
-        System.out.println("onCreate before drawinit");
 
         mTitle = mDrawerTitle = getTitle();
         mNavigationDrawerItemTitles = getResources().getStringArray(R.array.hamburger_menu_items_array);
         mDrawerLayout = findViewById(R.id.drawer_layout);
         mDrawerList = findViewById(R.id.left_drawer);
 
-        System.out.println("onCreate after drawinit");
 
         setupToolbar();
 
@@ -86,9 +80,6 @@ public class MainActivity extends AppCompatActivity {
         String username = sp1.getString("username", null);
         String password = sp1.getString("password", null);
 
-        System.out.println("--------------------------------- login info: " + username + " " + password);
-        System.out.println();
-
         if(username != null && password != null){
             //login
             StandartRequest.getInstance(this).newRequestToQueue(getString(R.string.server_url) +
@@ -98,8 +89,6 @@ public class MainActivity extends AppCompatActivity {
                     LoginToken.class,
                     null,
                     response -> {
-                        System.out.println("got reponse" + response);
-                        System.out.println(response.getToken());
 
                         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
                         SharedPreferences.Editor edit = preferences.edit();
@@ -115,7 +104,6 @@ public class MainActivity extends AppCompatActivity {
             selectItem(LOGIN);
         }
 
-        System.out.println("onCreate mainact end");
 
     }
 
@@ -129,7 +117,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void selectItem(int position) {
-        System.out.println("selected");
 
         Fragment fragment = null;
 
@@ -142,6 +129,9 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case PROFILE:
                 fragment = new ProfileFragment(true,-1);
+                break;
+            case FRIENDS:
+                fragment = new FriendListFragment();
                 break;
             case LOGIN:
                 fragment = new LoginFragment();
@@ -167,7 +157,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        System.out.println("onOptionsItemSelected");
 
         if (mDrawerToggle.onOptionsItemSelected(item)) {
             return true;
@@ -178,28 +167,23 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void setTitle(CharSequence title) {
-        System.out.println("setTitle");
         mTitle = title;
         //getSupportActionBar().setTitle(mTitle);
     }
 
     @Override
     protected void onPostCreate(Bundle savedInstanceState) {
-        System.out.println("onPostCreate");
         super.onPostCreate(savedInstanceState);
         mDrawerToggle.syncState();
-        System.out.println("onPostCreateEnd");
     }
 
     void setupToolbar(){
-        System.out.println("setupToolbar");
         toolbar = findViewById(R.id.toolbar);
         //setSupportActionBar(toolbar);
         //getSupportActionBar().setDisplayShowHomeEnabled(true);
     }
 
     void setupDrawerToggle(){
-        System.out.println("setupDrawerToggle");
         mDrawerToggle = new ActionBarDrawerToggle(this,mDrawerLayout,toolbar,R.string.app_name, R.string.app_name);
         //This is necessary to change the icon of the Drawer Toggle upon state change.
         mDrawerToggle.syncState();

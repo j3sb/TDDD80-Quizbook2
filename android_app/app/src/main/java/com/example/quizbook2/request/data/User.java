@@ -8,7 +8,7 @@ public class User {
     private ArrayList<Quiz> quizzes;
     private ArrayList<Like> likes;
     private ArrayList<Integer> friends;
-    private ArrayList<Integer> friend_request;
+    private ArrayList<Integer> friend_requests;
     private ArrayList<Integer> follows;
 
     public int getId() {
@@ -31,8 +31,8 @@ public class User {
         return friends;
     }
 
-    public ArrayList<Integer> getFriend_request() {
-        return friend_request;
+    public ArrayList<Integer> getFriend_requests() {
+        return friend_requests;
     }
 
     public ArrayList<Integer> getFollows() {
@@ -47,7 +47,7 @@ public class User {
                 ", quizzes=" + quizzes +
                 ", likes=" + likes +
                 ", friends=" + friends +
-                ", friend_request=" + friend_request +
+                ", friend_request=" + friend_requests +
                 ", follows=" + follows +
                 '}';
     }

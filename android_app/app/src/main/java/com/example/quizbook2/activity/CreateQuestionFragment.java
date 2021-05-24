@@ -23,10 +23,10 @@ public class CreateQuestionFragment extends Fragment {
     private String question;
     private ArrayList<Answer> answers = new ArrayList<>();
     private ArrayList<Question> questions = new ArrayList<>();
-    private String title;
+    private EditText title;
 
 
-    public CreateQuestionFragment(int questionType, ArrayList<Question> questions, String title) {
+    public CreateQuestionFragment(int questionType, ArrayList<Question> questions, EditText title) {
         this.questionType = questionType;
         if(questions != null) {
             this.questions = questions;
@@ -58,16 +58,17 @@ public class CreateQuestionFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         switch(questionType) {
-
             case 0:
 
                 Button addSingle = (Button) getView().findViewById(R.id.add_question_sing);
                 addSingle.setOnClickListener(v -> {
                     createSingleQuestion();
 
+
+
                     FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                     fragmentManager.beginTransaction().replace(R.id.content_frame,
-                            new CreateQuizFragment(title, questions)).commit();
+                            new CreateQuizFragment(title.getText().toString(), questions)).commit();
                 });
                 break;
             case 1:
@@ -78,7 +79,7 @@ public class CreateQuestionFragment extends Fragment {
 
                     FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                     fragmentManager.beginTransaction().replace(R.id.content_frame,
-                            new CreateQuizFragment(title, questions)).commit();
+                            new CreateQuizFragment(title.getText().toString(), questions)).commit();
                 });
                 break;
             case 2:
@@ -89,7 +90,7 @@ public class CreateQuestionFragment extends Fragment {
 
                     FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                     fragmentManager.beginTransaction().replace(R.id.content_frame,
-                            new CreateQuizFragment(title, questions)).commit();
+                            new CreateQuizFragment(title.getText().toString(), questions)).commit();
                 });
                 break;
         }

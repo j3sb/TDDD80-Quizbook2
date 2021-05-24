@@ -14,15 +14,7 @@ public class Quiz {
 
     @Override
     public String toString() {
-        return "Quiz{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", author_id=" + author_id +
-                ", questions=" + questions +
-                ", timestamp=" + timestamp +
-                ", likes=" + likes +
-                ", comments=" + comments +
-                '}';
+        return title;
     }
 
     public void setTitle(String title) {

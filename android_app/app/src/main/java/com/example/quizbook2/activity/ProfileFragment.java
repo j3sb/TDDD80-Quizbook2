@@ -1,6 +1,5 @@
 package com.example.quizbook2.activity;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
@@ -57,42 +56,6 @@ public class ProfileFragment extends Fragment {
     ) {
         super.onCreateView(inflater, container, savedInstanceState);
 
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-
-        token = preferences.getString("loginToken", null);
-        System.out.println("token is for profile: " + token);
-
-        if(isSelf){
-            if(token == null){
-                // toast "not logged in"?
-                System.out.println("token is not defined");
-            }
-            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_self),
-                    Request.Method.GET,
-                    User.class,
-                    token,
-                    response -> {
-                        System.out.println("showing user " + response.getUsername());
-                        System.out.println("has followers: " + response.getFollows());
-                        System.out.println("has friends: " + response.getFriends());
-                        showUser(response);
-                    },
-                    null
-            );
-        }else{
-
-            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_user) + userId,
-                    Request.Method.GET,
-                    User.class,
-                    token,
-                    response -> {
-                        System.out.println("showing user" + response.getUsername());
-                        showUser(response);
-                    },
-                    null
-            );
-        }
-
         return inflater.inflate(R.layout.profile, container, false);
     }
 
@@ -121,5 +84,88 @@ public class ProfileFragment extends Fragment {
                     null);
 
         });
+
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
+
+        token = preferences.getString("loginToken", null);
+        System.out.println("token is for profile: " + token);
+
+        if(token == null){
+            // toast "not logged in"?
+            System.out.println("token is not defined");
+        }
+
+        StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_self),
+                Request.Method.GET,
+                User.class,
+                token,
+                response -> {
+                    // update button text
+                    for (int pending: response.getFriend_requests()){
+                        if(pending == userId){
+                            add_friend.setText(R.string.pending_request);
+                            break;
+                        }
+                    }
+                    for (int friend: response.getFriends()){
+                        if(friend == userId){
+                            add_friend.setText(R.string.remove_friend_profile);
+                            add_friend.setOnClickListener(v -> {
+                                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
+                                                + getString(R.string.remove_friend) + userId,
+                                        Request.Method.POST,
+                                        Nothing.class,
+                                        token,
+                                        null,
+                                        null);
+
+                            });
+                            break;
+                        }
+                    }
+                    for (int follow: response.getFollows()){
+                        if(follow == userId){
+                            add_follow.setText(R.string.remove_follow_profile);
+                            add_follow.setOnClickListener(v -> {
+                                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
+                                                + getString(R.string.remove_follow) + userId,
+                                        Request.Method.POST,
+                                        Nothing.class,
+                                        token,
+                                        null,
+                                        null);
+
+                            });
+                            break;
+                        }
+                    }
+
+                    if (isSelf) {
+                        // show user profile
+                        showUser(response);
+                    }
+                },
+                null
+        );
+
+        if(isSelf){
+            add_friend.setVisibility(View.INVISIBLE);
+            add_follow.setVisibility(View.INVISIBLE);
+
+        }else{
+
+            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_user) + userId,
+                    Request.Method.GET,
+                    User.class,
+                    token,
+                    response -> {
+                        System.out.println("showing user" + response.getUsername());
+                        showUser(response);
+                    },
+                    null
+            );
+        }
     }
+
+
 }

@@ -4,27 +4,8 @@
         <item>Main feed</item>
         <item>Search</item>
         <item>Profile</item>
+        <item>Friends</item>
         <item>Login</item>
-    </string-array>
-
-
-
-
-    <string-array name="quizzes_item_array">
-        <item>Quiz 1</item>
-        <item>Quiz 2</item>
-        <item>Quiz 3</item>
-        <item>Quiz 4</item>
-        <item>Quiz 5</item>
-        <item>Quiz 6</item>
-        <item>Quiz 7</item>
-        <item>Quiz 8</item>
-        <item>Quiz 9</item>
-        <item>Quiz 0</item>
-        <item>Quiz 1</item>
-        <item>Quiz 2</item>
-        <item>Quiz 3</item>
-        <item>Quiz 4</item>
     </string-array>
 
 
@@ -46,6 +27,11 @@
     <string name="multi_ans_quiz">+ multi question</string>
     <string name="input_ans_quiz">+ input question</string>
     <string name="publish_quiz">publish quiz</string>
+    <string name="pending_request">pending request</string>
+    <string name="remove_friend_profile">remove friend</string>
+    <string name="remove_follow_profile">remove follow</string>
+    <string name="add_friend_profile">add friend</string>
+    <string name="add_follow_profile">add follow</string>
 
     <string name="username_hint">Username</string>>
     <string name="password_hint">Password</string>
@@ -63,6 +49,7 @@
     <string name="like">like</string>
     <string name="dislike">dislike</string>
     <string name="retry">retry</string>
+    <string name="back">back</string>
 
 
 
@@ -71,7 +58,10 @@
     <string name="login">user/login/</string>
     <string name="get_self">get_self</string>
     <string name="get_user">get_user/</string>
+    <string name="get_friends">get_friends</string>
+    <string name="get_follows">get_follows</string>
     <string name="get_quizzes">get_quizzes/</string>
+    <string name="get_quiz">get_quiz/</string>
     <string name="add_friend">add_friend/</string>
     <string name="add_follow">add_follow/</string>
     <string name="search_for">search/</string>
@@ -79,4 +69,6 @@
     <string name="dislike_url">dislike/</string>
     <string name="post_comment">post_comment/</string>
     <string name="create_quiz">create_quiz</string>
+    <string name="remove_friend">remove_friend/</string>
+    <string name="remove_follow">remove_follow/</string>
 </resources>

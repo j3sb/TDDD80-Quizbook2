@@ -12,11 +12,13 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import com.android.volley.Request;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.Comment;
+import com.example.quizbook2.request.data.Nothing;
 import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.User;
 
@@ -32,7 +34,9 @@ public class CommentFragment extends Fragment {
     //DEFINING A STRING ADAPTER WHICH WILL HANDLE THE DATA OF THE LISTVIEW
     ArrayAdapter<Comment> adapter;
     private Quiz quiz;
-    public CommentFragment(Quiz quiz){
+    private int score;
+    public CommentFragment(int score, Quiz quiz){
+        this.score = score;
         this.quiz = quiz;
     }
     @Override
@@ -40,7 +44,6 @@ public class CommentFragment extends Fragment {
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
-        System.out.println("fraglist oncreateview ------------------------------------------------------------------");
 
         return inflater.inflate(R.layout.comments, container, false);
     }
@@ -55,6 +58,7 @@ public class CommentFragment extends Fragment {
                 listItems);
         ListView commentList = (ListView) getView().findViewById(R.id.comment_list);
         commentList.setAdapter(adapter);
+
 
 
         for(Comment comment: quiz.getComments()){
@@ -83,6 +87,13 @@ public class CommentFragment extends Fragment {
             TextView newComment = getView().findViewById(R.id.newComment);
             addComment(newComment.getText().toString());
         });
+
+        Button back = (Button) getView().findViewById(R.id.back_comment);
+        back.setOnClickListener(v -> {
+
+            FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
+            fragmentManager.beginTransaction().replace(R.id.content_frame, new AnswerFinishQuizFragment(score, quiz)).commit();
+        });
     }
 
     public void showComments(Comment comment, String author) {
@@ -97,13 +108,7 @@ public class CommentFragment extends Fragment {
             }
             return 0;
         });
-        /*adapter.sort((o1, o2) -> {
-            System.out.println(o1.getTimestamp() + " or " + o2.getTimestamp());
-            if (o1.getTimestamp().after(o2.getTimestamp())){
-                return 0;
-            }
-            return 1;
-        });*/
+
         System.out.println(listItems);
         adapter.notifyDataSetChanged();
 
@@ -131,7 +136,7 @@ public class CommentFragment extends Fragment {
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                         getString(R.string.post_comment) + quiz.getId() + "/" + newComment,
                 Request.Method.POST,
-                Comment.class,
+                Nothing.class,
                 token,
                 response -> {
                     System.out.println("Great Success");

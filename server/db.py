@@ -339,12 +339,6 @@ class User(db.Model):
 			"follows": [follow.id for follow in self.follows]
 		}
 
-type_to_int = {
-	"singleanswer": 0,
-	"multianswer": 1,
-	"inputanswer": 2
-}
-
 class TokenBlacklist(db.Model):
 	id = db.Column(db.Integer, primary_key=True)
 	jti = db.Column(db.String(36), nullable=False)

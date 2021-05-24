@@ -25,6 +25,15 @@ public class Quiz {
                 '}';
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setQuestions(ArrayList<Question> questions) {
+        this.questions = questions;
+    }
+
+
     public int getId() {
         return id;
     }

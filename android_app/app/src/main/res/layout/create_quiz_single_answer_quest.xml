@@ -7,7 +7,7 @@
     android:layout_height="match_parent">
 
     <EditText
-        android:id="@+id/sing_question"
+        android:id="@+id/sing_question_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:ems="10"
@@ -30,7 +30,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.109"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/sing_question" />
+        app:layout_constraintTop_toBottomOf="@+id/sing_question_text" />
 
     <EditText
         android:id="@+id/sing_answer_r"
@@ -43,7 +43,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.179"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/sing_question"
+        app:layout_constraintTop_toBottomOf="@+id/sing_question_text"
         app:layout_constraintVertical_bias="0.128" />
 
     <TextView

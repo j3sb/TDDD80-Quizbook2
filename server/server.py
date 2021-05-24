@@ -24,6 +24,8 @@ def b():
 def create_quiz():
 	user_identity = get_jwt_identity()
 	user = db.get_user_by_name(user_identity)
+
+	print(request.json)
 	
 	if "quiz" in request.json and "title" in request.json:
 		quiz = db.add_quiz(user, request.json["quiz"], request.json["title"])

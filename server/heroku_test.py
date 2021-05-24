@@ -57,7 +57,7 @@ quiz = {
 					"isTrue": True
 					}					
 				],
-				"type": "multianswer"
+				"questionType": "multianswer"
 			},
 			{
 				"question": "420+69 = ",
@@ -75,7 +75,7 @@ quiz = {
 					"isTrue": False
 					}					
 				],
-				"type": "singleanswer"
+				"questionType": "singleanswer"
 			}
 		]
 	}

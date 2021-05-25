@@ -6,9 +6,8 @@ import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -32,11 +31,11 @@ public class MainMenuFragment extends Fragment {
             LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState
     ) {
-        // get quizzes
+        // get token
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         token = preferences.getString("loginToken", null);
 
-
+        // request list of friends and follows
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                         getString(R.string.get_self),
                 Request.Method.GET,
@@ -45,6 +44,7 @@ public class MainMenuFragment extends Fragment {
                 response -> {
                     ArrayList<Integer> friendsAndFollows = response.getFriends();
                     friendsAndFollows.addAll(response.getFollows());
+                    // show the quizzes of friends and follows
                     showQuizzes(friendsAndFollows);
                 },
                 null
@@ -52,31 +52,36 @@ public class MainMenuFragment extends Fragment {
 
         return inflater.inflate(R.layout.main_menu, container, false);
     }
-    //floatingActionButton
-    public void onViewCreated (View view,
+
+    public void onViewCreated (@NonNull View view,
                                Bundle savedInstanceState){
-        FloatingActionButton newQuiz = (FloatingActionButton) getView().findViewById(R.id.floatingActionButton);
+        // "plus" button, takes you to create quiz
+        FloatingActionButton newQuiz = getView().findViewById(R.id.floatingActionButton);
         newQuiz.setOnClickListener(v -> {
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
             fragmentManager.beginTransaction().replace(R.id.content_frame, new CreateQuizFragment()).commit();
         });
     }
+
     private void showQuizzes(ArrayList<Integer> followsAndFriends){
-
-
         ArrayList<Quiz> quizzes = new ArrayList<>();
-        
+
+        // need to use atomicInteger for some reason if you want to access them when the request comes back
         AtomicInteger doneRequest = new AtomicInteger();
         AtomicInteger requestSize = new AtomicInteger(followsAndFriends.size());
+
+        // for each friend make a request of their quizzes
         for (int followID: followsAndFriends) {
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_quizzes) + followID,
                     Request.Method.GET,
                     Quizzes.class,
                     token,
                     follow_response -> {
+                        // add the users quizzes to the list of quizzes
                         quizzes.addAll(follow_response.getQuizzes());
                         doneRequest.getAndIncrement();
-                        // show quizzes
+
+                        // if it is the last request, show the list
                         if (doneRequest.get() == requestSize.get()) {
                             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
                             fragmentManager.beginTransaction().replace(R.id.quiz_list, new QuizListFragment(quizzes)).commit();

@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -23,7 +24,6 @@ import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.User;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -33,14 +33,14 @@ public class CommentFragment extends Fragment {
 
     //DEFINING A STRING ADAPTER WHICH WILL HANDLE THE DATA OF THE LISTVIEW
     ArrayAdapter<Comment> adapter;
-    private Quiz quiz;
-    private int score;
+    private final Quiz quiz;
+    private final int score;
     public CommentFragment(int score, Quiz quiz){
         this.score = score;
         this.quiz = quiz;
     }
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -52,7 +52,7 @@ public class CommentFragment extends Fragment {
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
-        System.out.println(listItems);
+        //modifies the listView
         adapter = new ArrayAdapter<>(this.getContext(),
                 android.R.layout.simple_list_item_1,
                 listItems);
@@ -60,7 +60,7 @@ public class CommentFragment extends Fragment {
         commentList.setAdapter(adapter);
 
 
-
+        //Displays the comments for the current quiz
         for(Comment comment: quiz.getComments()){
 
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
@@ -70,9 +70,7 @@ public class CommentFragment extends Fragment {
                     Request.Method.GET,
                     User.class,
                     token,
-                    response -> {
-                        showComments(comment, response.getUsername());
-                    },
+                    response -> showComments(comment, response.getUsername()),
                     null
             );
 
@@ -80,15 +78,17 @@ public class CommentFragment extends Fragment {
 
     }
 
-    public void onViewCreated (View view,
+    public void onViewCreated (@NonNull View view,
                                Bundle savedInstanceState){
-        Button comment = (Button) getView().findViewById(R.id.comment_post);
+        //post the given comment
+        Button comment = getView().findViewById(R.id.comment_post);
         comment.setOnClickListener(v -> {
             TextView newComment = getView().findViewById(R.id.newComment);
             addComment(newComment.getText().toString());
         });
 
-        Button back = (Button) getView().findViewById(R.id.back_comment);
+        //takes the user back to scorepage of the quiz
+        Button back = getView().findViewById(R.id.back_comment);
         back.setOnClickListener(v -> {
 
             FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
@@ -97,6 +97,7 @@ public class CommentFragment extends Fragment {
     }
 
     public void showComments(Comment comment, String author) {
+        //Displays all the comments for the quiz in cronological order
         comment.setAuthor_username(author);
         listItems.add(comment);
         listItems.sort((o1, o2) -> {
@@ -111,36 +112,37 @@ public class CommentFragment extends Fragment {
 
         System.out.println(listItems);
         adapter.notifyDataSetChanged();
-
-        System.out.println(comment + "****************************************************");
     }
 
     public void addComment(String newComment){
-
+        //adds a new comments to the page and to the server
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         String token = preferences.getString("loginToken", null);
+
+        //requests the current user
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                         getString(R.string.get_self),
                 Request.Method.GET,
                 User.class,
                 token,
                 response -> {
+                    // create and show comment
                     Comment comment = new Comment(0, response.getId(), newComment, new Date().toString());
                     comment.setAuthor_username(response.getUsername());
                     listItems.add(comment);
                     adapter.notifyDataSetChanged();
-                    System.out.println(comment + "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
+
                 },
                 null
         );
+
+        //post the new comment to the server
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                         getString(R.string.post_comment) + quiz.getId() + "/" + newComment,
                 Request.Method.POST,
                 Nothing.class,
                 token,
-                response -> {
-                    System.out.println("Great Success");
-                },
+                response -> System.out.println("Great Success"),
                 null
         );
     }

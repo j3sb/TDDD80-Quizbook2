@@ -12,6 +12,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -27,17 +28,17 @@ public class AnswerQuizFragment extends Fragment {
     private final int MULTIPLE_CHOICE = 1;
     private final int INPUT_ANSWER = 2;
 
-    private Quiz quiz;
-    private ArrayList<Question> questions;
+    private final Quiz quiz;
+    private final ArrayList<Question> questions;
     private int questionNumber = 0;
-    private ArrayList<Answer> answers;
+
 
     private RadioGroup radioGroup;
     private LinearLayout checkBoxGroup;
     private EditText inputAnswer;
     private TextView descriptor;
 
-    private ArrayList<Integer> rightAnswers = new ArrayList<>();
+    private final ArrayList<Integer> rightAnswers = new ArrayList<>();
 
 
     public AnswerQuizFragment(Quiz quiz){
@@ -58,7 +59,8 @@ public class AnswerQuizFragment extends Fragment {
     }
 
     public ArrayList<Integer> getRightAnswersIndex(){
-        ArrayList<Integer> rightAnswerIndex = new ArrayList();
+        //collects all the indexes for the right answers in a list
+        ArrayList<Integer> rightAnswerIndex = new ArrayList<>();
         for(int i = 0; i < getAnswers().size(); i++){
             if(getAnswers().get(i).isTrue()){
                 rightAnswerIndex.add(i);
@@ -67,7 +69,8 @@ public class AnswerQuizFragment extends Fragment {
         return rightAnswerIndex;
     }
     public ArrayList<String> getRightAnswers(){
-        ArrayList<String> rightAnswers = new ArrayList();
+        //collects all the right answers in a list
+        ArrayList<String> rightAnswers = new ArrayList<>();
         for(int i = 0; i < getAnswers().size(); i++){
             if(getAnswers().get(i).isTrue()){
                 rightAnswers.add(getAnswers().get(i).getAnswer());
@@ -77,7 +80,7 @@ public class AnswerQuizFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -85,14 +88,14 @@ public class AnswerQuizFragment extends Fragment {
         return inflater.inflate(R.layout.answer_question, container, false);
     }
     @Override
-    public void onViewCreated (View view,
+    public void onViewCreated (@NonNull View view,
                                Bundle savedInstanceState) {
+        //takes the user to the next question
+        Button next = getView().findViewById(R.id.next);
+        next.setOnClickListener(v -> next());
 
-        Button next = (Button) getView().findViewById(R.id.next);
-        next.setOnClickListener(v -> {
-            next();
-        });
-        Button previous = (Button) getView().findViewById(R.id.previous);
+        //takes the user back to the previous question
+        Button previous = getView().findViewById(R.id.previous);
         previous.setOnClickListener(v -> {
             if (questionNumber != 0) {
 
@@ -110,10 +113,11 @@ public class AnswerQuizFragment extends Fragment {
         inputAnswer = getView().findViewById(R.id.inputAnswer);
         descriptor = getView().findViewById(R.id.question_descriptor);
 
-        showQuestion();
+        showQuestion(); //changes the screen to represent the current question
     }
 
     private void next(){
+        //goes to the next question in the quiz
         checkAnswer();
         if(questionNumber < questions.size() - 1) {
             questionNumber++;
@@ -129,6 +133,7 @@ public class AnswerQuizFragment extends Fragment {
     }
 
     public void checkAnswer(){
+        //Compares the answers given by the user with the ones from the quiz
         System.out.println("checking answers, score is " + rightAnswers);
         switch(getQuestion().getQuestionType()){
             case SINGLE_CHOICE:
@@ -145,7 +150,6 @@ public class AnswerQuizFragment extends Fragment {
                 for (int index = 0; index < checkBoxGroup.getChildCount(); index++)
                 {
                     CheckBox checkBox = (CheckBox) checkBoxGroup.getChildAt(index);
-                    ArrayList<Integer> answers = getRightAnswersIndex();
                     if((getRightAnswersIndex().contains(index) && !checkBox.isChecked()) || (!getRightAnswersIndex().contains(index) && checkBox.isChecked())){
                         System.out.println("wrong answer in multiple choice");
                         rightAnswers.remove(rightAnswers.size() - 1);
@@ -169,6 +173,8 @@ public class AnswerQuizFragment extends Fragment {
     }
 
     private void showQuestion(){
+        //Changes the text and options to fit the current question
+
         TextView question = getView().findViewById(R.id.QuestionHolder);
         question.setText(getQuestionString());
 

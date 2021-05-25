@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -31,27 +32,29 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showUser(User user){
+        // set strings
         TextView profileName= getView().findViewById(R.id.profileName);
         TextView profileFriends= getView().findViewById(R.id.profileFriends);
         TextView profileQuizzes= getView().findViewById(R.id.profileQuizzes);
         TextView profileFollowing = getView().findViewById(R.id.profileFollowing);
 
-        String quizzes = getString(R.string.quizzes) + String.valueOf(user.getQuizzes().size());
-        String friends = getString(R.string.friends) + String.valueOf( user.getFriends().size());
-        String follows = getString(R.string.follows) + String.valueOf( user.getFollows().size());
+        String quizzes = getString(R.string.quizzes) + user.getQuizzes().size();
+        String friends = getString(R.string.friends) + user.getFriends().size();
+        String follows = getString(R.string.follows) + user.getFollows().size();
 
         profileQuizzes.setText(quizzes);
         profileName.setText(user.getUsername());
         profileFriends.setText(friends);
         profileFollowing.setText(follows);
 
+        // set quizlist
         FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
         fragmentManager.beginTransaction().replace(R.id.profile_quizzes, new QuizListFragment(user.getQuizzes())).commit();
     }
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container,
+            @NonNull LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState
     ) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -61,40 +64,37 @@ public class ProfileFragment extends Fragment {
 
 
     @Override
-    public void onViewCreated (View view,
+    public void onViewCreated (@NonNull View view,
                                Bundle savedInstanceState) {
-
+        // add_friend button
         Button add_friend = getView().findViewById(R.id.add_friend);
-        add_friend.setOnClickListener(v -> {
-            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_friend) + userId,
-                    Request.Method.POST,
-                    Nothing.class,
-                    token,
-                    null,
-                    null);
-        });
+        add_friend.setOnClickListener(v -> StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_friend) + userId,
+                Request.Method.POST,
+                Nothing.class,
+                token,
+                null,
+                null));
 
+        // add_follow button
         Button add_follow = getView().findViewById(R.id.add_follow);
-        add_follow.setOnClickListener(v -> {
-            StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_follow) + userId,
-                    Request.Method.POST,
-                    Nothing.class,
-                    token,
-                    null,
-                    null);
+        add_follow.setOnClickListener(v -> StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.add_follow) + userId,
+                Request.Method.POST,
+                Nothing.class,
+                token,
+                null,
+                null));
 
-        });
-
+        // get token
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-
         token = preferences.getString("loginToken", null);
-        System.out.println("token is for profile: " + token);
 
+        // if token is null notify the user
         if(token == null){
             // toast "not logged in"?
             System.out.println("token is not defined");
         }
 
+        // get_self request
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_self),
                 Request.Method.GET,
                 User.class,
@@ -110,32 +110,26 @@ public class ProfileFragment extends Fragment {
                     for (int friend: response.getFriends()){
                         if(friend == userId){
                             add_friend.setText(R.string.remove_friend_profile);
-                            add_friend.setOnClickListener(v -> {
-                                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
-                                                + getString(R.string.remove_friend) + userId,
-                                        Request.Method.POST,
-                                        Nothing.class,
-                                        token,
-                                        null,
-                                        null);
-
-                            });
+                            add_friend.setOnClickListener(v -> StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
+                                            + getString(R.string.remove_friend) + userId,
+                                    Request.Method.POST,
+                                    Nothing.class,
+                                    token,
+                                    null,
+                                    null));
                             break;
                         }
                     }
                     for (int follow: response.getFollows()){
                         if(follow == userId){
                             add_follow.setText(R.string.remove_follow_profile);
-                            add_follow.setOnClickListener(v -> {
-                                StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
-                                                + getString(R.string.remove_follow) + userId,
-                                        Request.Method.POST,
-                                        Nothing.class,
-                                        token,
-                                        null,
-                                        null);
-
-                            });
+                            add_follow.setOnClickListener(v -> StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url)
+                                            + getString(R.string.remove_follow) + userId,
+                                    Request.Method.POST,
+                                    Nothing.class,
+                                    token,
+                                    null,
+                                    null));
                             break;
                         }
                     }
@@ -149,23 +143,18 @@ public class ProfileFragment extends Fragment {
         );
 
         if(isSelf){
+            // make friend and follow buttons invisible if it is your own profile
             add_friend.setVisibility(View.INVISIBLE);
             add_follow.setVisibility(View.INVISIBLE);
-
         }else{
-
+            // make request and show user
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) + getString(R.string.get_user) + userId,
                     Request.Method.GET,
                     User.class,
                     token,
-                    response -> {
-                        System.out.println("showing user" + response.getUsername());
-                        showUser(response);
-                    },
+                    this::showUser,
                     null
             );
         }
     }
-
-
 }

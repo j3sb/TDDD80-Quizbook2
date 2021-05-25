@@ -1,6 +1,5 @@
 package com.example.quizbook2.activity;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
@@ -11,31 +10,21 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.Volley;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.LoginToken;
-import com.example.quizbook2.request.data.Quiz;
 import com.example.quizbook2.request.data.RegisterId;
-
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class LoginFragment extends Fragment {
 
 
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container,
+            @NonNull LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState
     ) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -44,11 +33,13 @@ public class LoginFragment extends Fragment {
     }
 
     private void login(){
+        // get the entered username and password
         EditText usernameText = getView().findViewById(R.id.username_login);
         EditText passwordText = getView().findViewById(R.id.password_login);
         String username = usernameText.getText().toString();
         String password = passwordText.getText().toString();
 
+        // send the login request
         StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                         getString(R.string.login) + username + "/" +
                         password,
@@ -56,49 +47,31 @@ public class LoginFragment extends Fragment {
                 LoginToken.class,
                 null,
                 response -> {
-                    System.out.println("got reponse" + response);
-                    System.out.println(response.getToken());
-
+                    // save credentials and token
                     SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
                     SharedPreferences.Editor edit = preferences.edit();
-                    System.out.println(username);
                     edit.putString("username", username);
-                    System.out.println(password);
                     edit.putString("password", password);
                     edit.putString("loginToken", response.getToken());
                     edit.putString("uID", String.valueOf(response.getId()));
                     edit.commit();
 
-
-
-                    /*
-                    SharedPreferences sp1 = getActivity().getSharedPreferences("Login", Context.MODE_PRIVATE);
-                    SharedPreferences.Editor sp1Editor = sp1.edit();
-                    System.out.println(username + " " + password);
-                    sp1Editor.putString("username", username);
-                    sp1Editor.putString("password", password);
-                    sp1Editor.putString("loginToken", response.getToken());
-                    sp1Editor.commit();
-                    */
-
+                    // notify user that it was successful
                     TextView loginMessage = getView().findViewById(R.id.loggedInMessage);
                     loginMessage.setText(getString(R.string.login_succes));
                 },
                 error -> {
+                    // notify user that it was NOT successful
                     TextView loginMessage = getView().findViewById(R.id.loggedInMessage);
                     loginMessage.setText(getString(R.string.login_fail));
                 });
     }
 
     @Override
-    public void onViewCreated (View view,
+    public void onViewCreated (@NonNull View view,
                                Bundle savedInstanceState){
-
-        SharedPreferences sp2 = getActivity().getSharedPreferences("Login", getContext().MODE_PRIVATE);
-        System.out.println(sp2.getString("username", null));
-
         // register button
-        Button register = (Button) getView().findViewById(R.id.register);
+        Button register = getView().findViewById(R.id.register);
         register.setOnClickListener(v -> {
 
             EditText usernameText = getView().findViewById(R.id.username_login);
@@ -106,6 +79,7 @@ public class LoginFragment extends Fragment {
             String username = usernameText.getText().toString();
             String password = passwordText.getText().toString();
 
+            // send register request
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                             getString(R.string.register) + username + "/" +
                             password,
@@ -113,18 +87,14 @@ public class LoginFragment extends Fragment {
                     RegisterId.class,
                     null,
                     response -> {
-                        System.out.println("got reponse" + response);
-                        System.out.println(response.getId());
-
-
-
+                        // login when the user is created
                         login();
                     },
                     null);
         });
 
         // login button
-        Button login = (Button) getView().findViewById(R.id.login);
-        login.setOnClickListener(v -> {login();});
+        Button login = getView().findViewById(R.id.login);
+        login.setOnClickListener(v -> login());
     }
 }

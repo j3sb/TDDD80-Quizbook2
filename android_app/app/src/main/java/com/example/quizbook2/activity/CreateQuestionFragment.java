@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -15,15 +16,13 @@ import com.example.quizbook2.request.data.Answer;
 import com.example.quizbook2.request.data.Question;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 
 public class CreateQuestionFragment extends Fragment {
-    private int questionType;
-    private String question;
-    private ArrayList<Answer> answers = new ArrayList<>();
+    private final int questionType;
+    private final ArrayList<Answer> answers = new ArrayList<>();
     private ArrayList<Question> questions = new ArrayList<>();
-    private EditText title;
+    private final EditText title;
 
 
     public CreateQuestionFragment(int questionType, ArrayList<Question> questions, EditText title) {
@@ -35,11 +34,12 @@ public class CreateQuestionFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
-        System.out.println("fraglist oncreateview ------------------------------------------------------------------");
+
+        //switches between the different question formats
         switch (questionType) {
             case 0:
                 return inflater.inflate(R.layout.create_quiz_single_answer_quest, container, false);
@@ -53,14 +53,16 @@ public class CreateQuestionFragment extends Fragment {
     }
 
     @Override
-    public void onViewCreated(View view,
+    public void onViewCreated(@NonNull View view,
                               Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
         switch(questionType) {
+            //Adds the question to a list of question and sends it back to CreateQuizFragment for
+            // each type of question
             case 0:
 
-                Button addSingle = (Button) getView().findViewById(R.id.add_question_sing);
+                Button addSingle = getView().findViewById(R.id.add_question_sing);
                 addSingle.setOnClickListener(v -> {
                     createSingleQuestion();
 
@@ -72,8 +74,7 @@ public class CreateQuestionFragment extends Fragment {
                 });
                 break;
             case 1:
-                System.out.println(getView().findViewById(R.id.add_question_mul) + "FASSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSfdsf  " + questionType);
-                Button addMulti = (Button) getView().findViewById(R.id.add_question_mul);
+                Button addMulti = getView().findViewById(R.id.add_question_mul);
                 addMulti.setOnClickListener(v -> {
                     createMultiQuestion();
 
@@ -84,7 +85,7 @@ public class CreateQuestionFragment extends Fragment {
                 break;
             case 2:
 
-                Button addInput = (Button) getView().findViewById(R.id.add_question_input);
+                Button addInput = getView().findViewById(R.id.add_question_input);
                 addInput.setOnClickListener(v -> {
                     createInputQuestion();
 
@@ -94,9 +95,10 @@ public class CreateQuestionFragment extends Fragment {
                 });
                 break;
         }
-
     }
+
     public void createInputQuestion(){
+        // get string from inputs and create questions object for input answer question
         EditText questionText = getView().findViewById(R.id.question_input_text);
         EditText rightAnswer1 = getView().findViewById(R.id.input_answer_r1);
         EditText rightAnswer2 = getView().findViewById(R.id.input_answer_r2);
@@ -129,7 +131,9 @@ public class CreateQuestionFragment extends Fragment {
         question.setQuestionType(questionType);
         questions.add(question);
     }
+
     public void createMultiQuestion(){
+        // get string from inputs and create questions object for mutli right answer question
         EditText questionText = getView().findViewById(R.id.mul_question_text);
         EditText rightAnswer1 = getView().findViewById(R.id.mul_answer_r1);
         EditText rightAnswer2 = getView().findViewById(R.id.mul_answer_r2);
@@ -182,7 +186,9 @@ public class CreateQuestionFragment extends Fragment {
         question.setQuestionType(questionType);
         questions.add(question);
     }
+    
     public void createSingleQuestion(){
+        // get string from inputs and create questions object for single right answer question
         EditText questionText = getView().findViewById(R.id.sing_question_text);
         EditText rightAnswer = getView().findViewById(R.id.sing_answer_r);
         EditText wrongAnswer1 = getView().findViewById(R.id.sing_answer_w1);

@@ -10,6 +10,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.ListFragment;
 
@@ -24,12 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FriendListFragment extends ListFragment {
-    private List<String> listItems = new ArrayList<String>();
+    private List<String> listItems = new ArrayList<>();
 
     private ArrayAdapter<String> adapter;
     private ArrayList<User> listFriends = new ArrayList<>();
     private ArrayList<User> listFollows = new ArrayList<>();
-    private ArrayList<User> users = new ArrayList<>();
     private boolean showingFriends;
 
     public FriendListFragment(){
@@ -37,7 +37,7 @@ public class FriendListFragment extends ListFragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater,
+    public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
@@ -47,23 +47,30 @@ public class FriendListFragment extends ListFragment {
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-
+        // get token
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         String token = preferences.getString("loginToken", null);
-        Button friends = (Button) getView().findViewById(R.id.friend_list);
+
+        // friends button
+        Button friends = getView().findViewById(R.id.friend_list);
         friends.setOnClickListener(v -> {
+            // request list of friends
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                             getString(R.string.get_friends),
                     Request.Method.GET,
                     Friends.class,
                     token,
                     response -> {
+                        // clear lists
                         listFriends.clear();
-                        showingFriends = true;
-                        System.out.println(response);
                         listItems.clear();
+
+                        // set flag
+                        showingFriends = true;
+
+                        // show friends
                         for(User user: response.getFriends()){
-                            addQuiz(user.getUsername());
+                            add(user.getUsername());
                             listFriends.add(user);
                             adapter.notifyDataSetChanged();
                         }
@@ -72,19 +79,27 @@ public class FriendListFragment extends ListFragment {
                     null
             );
         });
-        Button follows = (Button) getView().findViewById(R.id.follow_list);
+
+        // follow button
+        Button follows = getView().findViewById(R.id.follow_list);
         follows.setOnClickListener(v -> {
+            // send request
             StandartRequest.getInstance(getContext()).newRequestToQueue(getString(R.string.server_url) +
                             getString(R.string.get_follows),
                     Request.Method.GET,
                     Follows.class,
                     token,
                     response -> {
+                        // clear lists
                         listFollows.clear();
-                        showingFriends = false;
                         listItems.clear();
+
+                        // set flag
+                        showingFriends = false;
+
+                        // show follows
                         for(User user: response.getFollows()){
-                            addQuiz(user.getUsername());
+                            add(user.getUsername());
                             listFollows.add(user);
                             adapter.notifyDataSetChanged();
                         }
@@ -94,19 +109,20 @@ public class FriendListFragment extends ListFragment {
             );
         });
 
-
+        // programmatically click on the friends button so it shows something when you open the menu
         friends.callOnClick();
 
-        adapter = new ArrayAdapter<String>(this.getContext(),
+        // create and set adapter
+        adapter = new ArrayAdapter<>(this.getContext(),
                 android.R.layout.simple_list_item_1,
                 listItems);
         setListAdapter(adapter);
         adapter.notifyDataSetChanged();
-
-
     }
+
     @Override
-    public void onListItemClick(ListView l, View v, int position, long id){
+    public void onListItemClick(@NonNull ListView l, @NonNull View v, int position, long id){
+        // Show the right profile depending on the flags
         FragmentManager fragmentManager = getActivity().getSupportFragmentManager();
         if(showingFriends)
             fragmentManager.beginTransaction().replace(R.id.content_frame, new ProfileFragment(false, listFriends.get(position).getId())).commit();
@@ -114,8 +130,7 @@ public class FriendListFragment extends ListFragment {
             fragmentManager.beginTransaction().replace(R.id.content_frame, new ProfileFragment(false, listFollows.get(position).getId())).commit();
     }
 
-    public void addQuiz(String quizTitle) {
-
-        listItems.add(quizTitle);
+    public void add(String text) {
+        listItems.add(text);
     }
 }

@@ -19,7 +19,7 @@ public class StandartRequest {
     private static StandartRequest instance;
     private RequestQueue requestQueue;
     private ImageLoader imageLoader;
-    private static Context ctx;
+    private Context ctx;
     private Response.ErrorListener errListener;
 
     private StandartRequest(Context context) {
@@ -29,7 +29,7 @@ public class StandartRequest {
         imageLoader = new ImageLoader(requestQueue,
                 new ImageLoader.ImageCache() {
                     private final LruCache<String, Bitmap>
-                            cache = new LruCache<String, Bitmap>(20);
+                            cache = new LruCache<>(20);
 
                     @Override
                     public Bitmap getBitmap(String url) {
@@ -42,7 +42,7 @@ public class StandartRequest {
                     }
                 });
 
-        errListener = error -> error.printStackTrace();
+        errListener = Throwable::printStackTrace;
     }
 
     public static synchronized StandartRequest getInstance(Context context) {
@@ -65,21 +65,29 @@ public class StandartRequest {
         getRequestQueue().add(req);
     }
 
+    // custom function, the rest is copied from volleys documentation on android dev.
     public <T> void newRequestToQueue(String url, int method, Class<T> clazz,  String token,  Response.Listener<T> listener, Response.ErrorListener errorListener){
+        // init headers to contain token if set
         Map<String, String> headers = null;
         if(token != null){
             headers = new HashMap<>();
             headers.put("Authorization", "Bearer " + token);
         }
+
+        // set default error listener if null was given
         if(errorListener == null){
             errorListener = errListener;
         }
-        GsonRequest request = new GsonRequest(url,
+
+        // create request
+        GsonRequest<T> request = new GsonRequest<>(url,
                 method,
                 clazz,
                 headers,
                 listener,
                 errorListener);
+
+        // add to queue
         addToRequestQueue(request);
     }
 

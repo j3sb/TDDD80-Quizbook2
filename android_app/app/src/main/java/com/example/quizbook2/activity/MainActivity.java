@@ -16,20 +16,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
-import android.widget.TextView;
 
 import com.android.volley.Request;
-import com.android.volley.Response;
 import com.example.quizbook2.R;
 import com.example.quizbook2.request.StandartRequest;
 import com.example.quizbook2.request.data.LoginToken;
-import com.example.quizbook2.request.data.Quiz;
-import com.example.quizbook2.request.data.Test;
-
-import org.json.JSONException;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -43,22 +34,20 @@ public class MainActivity extends AppCompatActivity {
     private DrawerLayout mDrawerLayout;
     private ListView mDrawerList;
     Toolbar toolbar;
-    private CharSequence mDrawerTitle;
-    private CharSequence mTitle;
     ActionBarDrawerToggle mDrawerToggle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.overlay_hamburger_menu);
+
+        // fix rotation
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
 
-
-        mTitle = mDrawerTitle = getTitle();
+        // hamburger menu in the top left
         mNavigationDrawerItemTitles = getResources().getStringArray(R.array.hamburger_menu_items_array);
         mDrawerLayout = findViewById(R.id.drawer_layout);
         mDrawerList = findViewById(R.id.left_drawer);
-
 
         setupToolbar();
 
@@ -67,22 +56,20 @@ public class MainActivity extends AppCompatActivity {
             drawerItem[i] = new Hamburger_data(R.drawable.search_foreground, mNavigationDrawerItemTitles[i]);
         }
 
-        //getSupportActionBar().setDisplayHomeAsUpEnabled(false);
-        //getSupportActionBar().setHomeButtonEnabled(true);
-
         Hamburger_menu adapter = new Hamburger_menu(this, R.layout.overlay_list_view_item_row, drawerItem);
         mDrawerList.setAdapter(adapter);
         mDrawerList.setOnItemClickListener(new DrawerItemClickListener());
         mDrawerLayout = findViewById(R.id.drawer_layout);
-        //mDrawerLayout.addDrawerListener(mDrawerToggle);
         setupDrawerToggle();
 
+        // get username, password
         SharedPreferences sp1 = PreferenceManager.getDefaultSharedPreferences(this);
-
         String username = sp1.getString("username", null);
         String password = sp1.getString("password", null);
 
+        // check if you have login credentials saved
         if(username != null && password != null){
+
             //login
             StandartRequest.getInstance(this).newRequestToQueue(getString(R.string.server_url) +
                             getString(R.string.login) + username + "/" +
@@ -101,8 +88,11 @@ public class MainActivity extends AppCompatActivity {
 
                     },
                     null);
+
+            // show main menu since you are logged-in
             selectItem(MAIN_MENU);
         }else{
+            // show the login menu
             selectItem(LOGIN);
         }
 
@@ -165,12 +155,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void setTitle(CharSequence title) {
-        mTitle = title;
-        //getSupportActionBar().setTitle(mTitle);
     }
 
     @Override

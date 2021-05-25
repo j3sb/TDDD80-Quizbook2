@@ -15,12 +15,11 @@ public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
 
     Context mContext;
     int layoutResourceId;
-    Hamburger_data data[];
+    Hamburger_data[] data;
 
     public Hamburger_menu(Context mContext, int layoutResourceId, Hamburger_data[] data) {
 
         super(mContext, layoutResourceId, data);
-        System.out.println(layoutResourceId);
         this.layoutResourceId = layoutResourceId;
         this.mContext = mContext;
         this.data = data;
@@ -28,7 +27,7 @@ public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-
+        // create the list and return it
         LayoutInflater inflater = ((Activity) mContext).getLayoutInflater();
         View listItem = inflater.inflate(layoutResourceId, parent, false);
 
@@ -36,7 +35,6 @@ public class Hamburger_menu extends ArrayAdapter<Hamburger_data> {
         TextView textViewName = listItem.findViewById(R.id.textViewName);
 
         Hamburger_data folder = data[position];
-
 
         imageViewIcon.setImageResource(folder.icon);
         textViewName.setText(folder.name);

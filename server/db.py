@@ -1,21 +1,6 @@
 from app import app, db, jwt
 from datetime import datetime
 
-"""
-user_to_quiz = db.Table('user_to_quiz',
-	db.Column(
-		'quiz',
-		db.Integer,
-		db.ForeignKey('Quiz.id')
-	),
-	
-	db.Column(
-		'user',
-		db.Integer,
-		db.ForeignKey('User.id')
-	)
-)
-"""
 
 comment_to_user = db.Table('comment_to_user',
 	db.Column(
@@ -26,7 +11,7 @@ comment_to_user = db.Table('comment_to_user',
 	db.Column(
 		'user',
 		db.Integer,
-		db.ForeignKey('User.id')
+		db.ForeignKey('User.id') #lets the comment relate to a user
 	)
 )
 
@@ -48,8 +33,8 @@ user_to_like = db.Table('user_to_like',
 	)
 )
 
-
-user_to_follow = db.Table('user_to_follow',
+#user to user relation for followlist
+user_to_follow = db.Table('user_to_follow', 
 	db.Model.metadata,
 	db.Column(
 		'user',
@@ -63,7 +48,7 @@ user_to_follow = db.Table('user_to_follow',
 	)
 )
 
-
+#user to user relation for friendlist
 user_to_friend = db.Table('user_to_friend',
 	db.Model.metadata,
 	db.Column(
@@ -78,7 +63,7 @@ user_to_friend = db.Table('user_to_friend',
 	)
 )
 
-
+#used to check if a user has sent you a friendrequest
 user_to_friend_request = db.Table('user_to_friend_request',
 	db.Model.metadata,
 	db.Column(
@@ -93,7 +78,7 @@ user_to_friend_request = db.Table('user_to_friend_request',
 	)
 )
 
-
+#used so the quiz is related to a user
 quiz_to_user = db.Table('quiz_to_user',
 	db.Column(
 		'user',
@@ -108,7 +93,7 @@ quiz_to_user = db.Table('quiz_to_user',
 	)
 )
 
-
+#lets the quiz have several answers
 quiz_to_answer = db.Table('quiz_to_answer',
 	db.Column(
 		'quiz',
@@ -123,7 +108,7 @@ quiz_to_answer = db.Table('quiz_to_answer',
 	)
 )
 
-
+#used for a commentlist for the given quiz
 quiz_to_comment = db.Table('quiz_to_comment',
 	db.Column(
 		'quiz',
@@ -137,7 +122,7 @@ quiz_to_comment = db.Table('quiz_to_comment',
 	)
 )
 
-
+#lets the quiz have several question
 quiz_to_question = db.Table('quiz_to_question',
 	db.Column(
 		'quiz',
@@ -159,7 +144,7 @@ class LikedQuiz(db.Model):
 	quiz_id = db.Column(db.Integer, db.ForeignKey('Quiz.id'), primary_key=True)
 	
 	quiz = db.relationship("Quiz")
-	value = db.Column(db.Boolean, nullable = True)
+	value = db.Column(db.Boolean, nullable = True) 
 
 	def toDict(self):
 		return {
@@ -174,7 +159,7 @@ class Comment(db.Model):
 
 	id = db.Column(db.Integer, primary_key = True)
 	
-	author = db.relationship(
+	author = db.relationship( 
 		'User',
 		secondary=comment_to_user, 
 		backref="comments",
@@ -272,19 +257,8 @@ class Quiz(db.Model):
 		}
 
 
-def to_List_Of_Ids(l):
-	temp = []
-	for element in l:
-		temp.append(element.id)
-	return temp
-	
-	"""
-class OtherUser(db.Model):
-	__tablename__ = "OtherUser"
 
-	id = db.Column(db.Integer, primary_key = True)
-	user = db.relationship('User', foreign_keys='User.id')
-"""
+
 class User(db.Model):
 	__tablename__ = "User"
 	

@@ -15,6 +15,7 @@ def get_comment(cID):
 	return Comment.query.filter(Comment.id == cID).first()
 
 def add_comment(author, new_comment, quiz):
+	#Creates a new comment to the database
 	comment = Comment(author = author, comment = new_comment, timestamp = datetime.now().timestamp())
 	quiz.comments.append(comment)
 	db.session.add(comment)
@@ -42,6 +43,7 @@ def get_quiz_timestamp(qID):
 	return quiz.timestamp
 
 def add_quiz(author, questions, title):
+	#Creates a new quiz and saves it in the database
 	quiz = Quiz(author = author, timestamp = datetime.now().timestamp(), likes = 0, title = title)
 	for question in questions:
 		print(question)
@@ -77,7 +79,7 @@ def add_quiz(author, questions, title):
 	return quiz
 
 def dislike_quiz(user, quiz):
-	# kolla om den har redan dislikat
+	# Changes the likes on a quiz based on if the user already liked it
 	for liked_quiz in user.likes:
 		if liked_quiz.quiz.id == quiz.id:
 			if liked_quiz.value is None:
@@ -104,6 +106,7 @@ def dislike_quiz(user, quiz):
 	db.session.commit()
 		
 def like_quiz(user, quiz):
+	# Changes the likes on a quiz based on if the user already liked it
 	for liked_quiz in user.likes:
 		if liked_quiz.quiz.id == quiz.id:
 			if liked_quiz.value is None:
@@ -171,6 +174,7 @@ def get_user_by_id(uID):
 	return User.query.filter(User.id == uID).first()
 
 def add_user(name, hash, hashSalt):
+	#creates new user and adds it to the database
 	user = User(username = name, password = hash, salt = hashSalt)
 	db.session.add(user)
 	db.session.commit()
@@ -182,16 +186,19 @@ def add_follow(user, to_follow):
 		db.session.commit()
 
 def add_friend(user, to_friend):
+	#puts the chosen user in your friendlist
 	if to_friend not in user.friends:
 		user.friends.append(to_friend)
 		to_friend.friends.append(user)
 		db.session.commit()
 
 def remove_friend_request(user, to_not_friend_request):
+	#removes pending friendrequest
 	user.friend_requests.remove(to_not_friend_request)
 	db.session.commit()
 
 def remove_follow(user, to_not_follow):
+	#removes a user from your followlist
 	if to_not_follow in user.follows:
 		user.follows.remove(to_not_follow)
 		db.session.commit()
@@ -200,6 +207,7 @@ def remove_follow(user, to_not_follow):
 		return False
 
 def remove_friend(user, to_not_friend):
+	#removes a user from your friendlist
 	if to_not_friend in user.friends:
 		user.friends.remove(to_not_friend)
 		if user in to_not_friend.friends:
@@ -210,6 +218,7 @@ def remove_friend(user, to_not_friend):
 		return False
 
 def add_friend_request(requested, requester):
+	#Sends a friendrequest to another user
 	if requested not in requester.friends:
 		requested.friend_requests.append(requester)
 		db.session.commit()	
@@ -268,6 +277,7 @@ def user_exist(username):
 
 
 def new_user(username, password):
+	#creates a new user if the user does not already exist
 	if user_exist(username):
 		return False
 	else:
@@ -277,6 +287,7 @@ def new_user(username, password):
 
 
 def login(username, password):
+	#login the user
 	user = get_user_by_name(username)
 	if user:
 		hashed, a = hash_password(password, user.salt)
@@ -297,6 +308,7 @@ def _epoch_utc_to_datetime(epoch_utc):
 	return datetime.fromtimestamp(epoch_utc, tz=timezone.utc)
 
 def add_token(encoded_token, identity_claim):
+	#Gives the active user a token
 	decoded_token = decode_token(encoded_token)
 	jti = decoded_token['jti']
 	token_type = decoded_token['type']
@@ -318,6 +330,7 @@ def get_user_tokens(username):
 	return TokenBlacklist.query.filter_by(user_identity = username).all()
 
 def revoke_token(token_id, user):
+	#revokes expired tokens
 	token = TokenBlacklist.query.filter_by(jti = token_id, user_identity = user).first()
 	if token:
 		token.revoked = True
@@ -327,6 +340,7 @@ def revoke_token(token_id, user):
 
 @jwt.token_in_blocklist_loader
 def is_token_revoked(jwt_header, decoded_token):
+	#checks if a token is revoked
 	jti = decoded_token['jti']
 	token = TokenBlacklist.query.filter_by(jti = jti).first()
 	if token:
